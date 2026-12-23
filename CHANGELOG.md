@@ -4,6 +4,11 @@ Every release, newest first. Version numbers follow `mod.json`; until 1.0
 the server settings and the downstream API (docs/downstream.md) may still
 change, and every such change is listed here.
 
+## Unreleased
+
+- **Fixed (stock bug):** with `ai_allow_dm_spawn 1`, a monster killing a
+  player in a team game crashed the server. The victim's team now loses the point, as for a suicide.
+
 ## 0.1.0 (2026-11-13): the first public release
 
 A Quake II Rerelease game module for competitive and public servers, built

@@ -258,6 +258,9 @@ to docs alone (`*.md`, `docs/`) skips both game-test jobs.
   identity; under ffa the bots frag, under its `jump` gametype (no damage
   from players or falls) nobody does. Skipped without `--downstream`
   (Q2RED only).
+- **Tier 31 monster-kill:** TDM with four bots on q2dm1, gladiators standing
+  where its weapons and armour lie: bots die to them and the server
+  survives (known id bug 4: stock crashed) (Q2RED only).
 - **Tier 8 teams:** `tdm` on q2dm1 and `ctf` on q2ctf1 with four bots and the
   match flow: warmup → live → timelimit, and a match record with both teams
   and every playing client on one.

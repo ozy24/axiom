@@ -2409,11 +2409,47 @@ def tier_downstream(args, results):
         results.append((label, not detail, detail or [f"{len(frags)} obituary lines"]))
 
 
+def tier_monster_kill(args, results):
+    """A monster kills a player in a team game (known id bug 4). Stock took the
+    point off the killer's team, and a monster has no client to read a team
+    from: the server crashed. TDM with ai_allow_dm_spawn on q2dm1, gladiators standing where its
+    weapons and armour lie, and four bots: some must die to them and the
+    server must survive (Q2RED only: needs bots that fight)."""
+    label = "31 monster-kill tdm"
+    rig = RIGS[args.engine_kind](args, args.candidate, "t31-monster")
+    if not rig.expects_frags:
+        results.append((label, True, ["skipped: bots don't fight in a bot-only match on this engine"]))
+        return
+    text = bsp_entities(args.retail, "q2dm1")
+    spots = [m.group(1) for e in re.findall(r"\{[^}]*\}", text) if re.search(r'"classname" "(weapon_|item_armor_[bcj])', e)
+             and (m := re.search(r'"origin" "([^"]+)"', e))]
+    for spot in spots:
+        x, y, z = (float(v) for v in spot.split())
+        text += f'\n{{ "classname" "monster_gladiator" "origin" "{x:g} {y:g} {z + 16:g}" }}'
+    maps = rig.dir / "baseq2" / "maps"
+    maps.mkdir(parents=True, exist_ok=True)
+    (maps / "q2dm1.ent").write_text(text, encoding="latin1")
+    startup = ["+set", "deathmatch", "1", "+set", "maxclients", "8", "+set", "g_gametype", "tdm",
+               "+set", "ai_allow_dm_spawn", "1"] + rig.bot_args() + ["+map", "q2dm1"]
+    # The generic obituary ("X died.") is the one for a killer that is no player.
+    log = rig.run(startup, [rig.wait_ready(), ("wait", r"\bdied\.", 60), ("sleep", 10), ("cmd", "quit")],
+                  timeout=args.boot_timeout + 100)
+    deaths = re.findall(r"\bdied\.", log)
+    detail = []
+    if not deaths:
+        detail.append("no player was killed by a monster, so nothing was tested")
+    if "SIGSEGV" in log or rig.returncode != 0:
+        detail.append(f"server crashed or exited with code {rig.returncode}")
+    detail += error_lines(log, rig)[:20]
+    results.append((label, not detail, detail or [f"{len(deaths)} deaths to monsters"]))
+
+
 TIERS = (tier_save_diff, tier_load_stock, tier_dm_smoke, tier_gametype_boot, tier_match_flow, tier_duel,
          tier_teams, tier_warmup, tier_duel_rotation, tier_human_duel, tier_human_teams,
          tier_human_vote, tier_maps, tier_human_settings, tier_human_teamlock,
          tier_human_join, tier_human_readyvote, tier_human_shuffle, tier_entities, tier_startup_ruleset,
-         tier_admin_commands, tier_human_timeout, tier_human_admin, tier_human_loc, tier_early_commands, tier_fuzz, tier_downstream)
+         tier_admin_commands, tier_human_timeout, tier_human_admin, tier_human_loc, tier_early_commands, tier_fuzz, tier_downstream,
+         tier_monster_kill)
 
 
 def run_tier(tier, args):
@@ -2519,7 +2555,7 @@ def main():
     ap.add_argument("--stock-gamerules", default="2,3",
                     help="Rogue's stock gamerules values tier 4 also boots (Tag, DeathBall)")
     ap.add_argument("--boot-seconds", type=float, default=20, help="tier 4 run time per gametype")
-    ap.add_argument("--only", choices=["save_diff", "load_stock", "dm_smoke", "gametype_boot", "match_flow", "duel", "teams", "warmup", "duel_rotation", "human_duel", "human_teams", "human_vote", "maps", "human_settings", "human_teamlock", "human_join", "human_readyvote", "human_shuffle", "entities", "startup_ruleset", "admin_commands", "human_timeout", "human_admin", "human_loc", "early_commands", "fuzz", "downstream"])
+    ap.add_argument("--only", choices=["save_diff", "load_stock", "dm_smoke", "gametype_boot", "match_flow", "duel", "teams", "warmup", "duel_rotation", "human_duel", "human_teams", "human_vote", "maps", "human_settings", "human_teamlock", "human_join", "human_readyvote", "human_shuffle", "entities", "startup_ruleset", "admin_commands", "human_timeout", "human_admin", "human_loc", "early_commands", "fuzz", "downstream", "monster_kill"])
     args = ap.parse_args()
     if args.command == "test" and not args.candidate:
         ap.error("test needs --candidate")
