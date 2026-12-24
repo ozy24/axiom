@@ -2444,12 +2444,52 @@ def tier_monster_kill(args, results):
     results.append((label, not detail, detail or [f"{len(deaths)} deaths to monsters"]))
 
 
+def tier_timer_damage(args, results):
+    """A timer that is on from the start and sets off something that hurts
+    (rdm5's underwater sparks) must still do so safely once the match is live:
+    going live cleared the timer's activator, and the first player hurt
+    crashed the server. q2dm1 with such timers and target_splashes standing
+    where its weapons and armour lie, and bots: going live, they are hurt
+    and killed by it and the server survives (Q2RED only: needs bots that
+    fight)."""
+    label = "32 timer-damage"
+    rig = RIGS[args.engine_kind](args, args.candidate, "t32-timer")
+    if not rig.expects_frags:
+        results.append((label, True, ["skipped: bots don't fight in a bot-only match on this engine"]))
+        return
+    text = bsp_entities(args.retail, "q2dm1")
+    spots = [m.group(1) for e in re.findall(r"\{[^}]*\}", text) if re.search(r'"classname" "(weapon_|item_armor_[bcj])', e)
+             and (m := re.search(r'"origin" "([^"]+)"', e))]
+    for i, spot in enumerate(spots):
+        x, y, z = (float(v) for v in spot.split())
+        # One timer each, as rdm5's; "sounds" 1 is sparks.
+        text += (f'\n{{ "classname" "func_timer" "origin" "{spot}" "spawnflags" "1" "wait" "1" "target" "harness_splash{i}" }}'
+                 f'\n{{ "classname" "target_splash" "origin" "{x:g} {y:g} {z + 16:g}" "targetname" "harness_splash{i}"'
+                 f' "sounds" "1" "count" "8" "dmg" "120" }}')
+    maps = rig.dir / "baseq2" / "maps"
+    maps.mkdir(parents=True, exist_ok=True)
+    (maps / "q2dm1.ent").write_text(text, encoding="latin1")
+    startup = ["+set", "deathmatch", "1", "+set", "maxclients", "8", "+set", "match_flow", "1",
+               "+set", "match_allow_no_humans", "1", "+set", "match_countdown", "3"] + rig.bot_args() + ["+map", "q2dm1"]
+    log = rig.run(startup, [rig.wait_ready(), ("wait", r"Match: countdown -> live", 60), ("sleep", 30), ("cmd", "quit")],
+                  timeout=args.boot_timeout + 130)
+    live = log.partition("Match: countdown -> live")[2]
+    deaths = re.findall(r"was in the wrong place\.", live)  # MOD_SPLASH's obituary
+    detail = []
+    if "SIGSEGV" in log or rig.returncode != 0:
+        detail.append(f"server crashed or exited with code {rig.returncode}")
+    elif not deaths:
+        detail.append("no player was killed by a timer's splash once live, so nothing was tested")
+    detail += error_lines(log, rig)[:20]
+    results.append((label, not detail, detail or [f"{len(deaths)} deaths to the splashes once live"]))
+
+
 TIERS = (tier_save_diff, tier_load_stock, tier_dm_smoke, tier_gametype_boot, tier_match_flow, tier_duel,
          tier_teams, tier_warmup, tier_duel_rotation, tier_human_duel, tier_human_teams,
          tier_human_vote, tier_maps, tier_human_settings, tier_human_teamlock,
          tier_human_join, tier_human_readyvote, tier_human_shuffle, tier_entities, tier_startup_ruleset,
          tier_admin_commands, tier_human_timeout, tier_human_admin, tier_human_loc, tier_early_commands, tier_fuzz, tier_downstream,
-         tier_monster_kill)
+         tier_monster_kill, tier_timer_damage)
 
 
 def run_tier(tier, args):
@@ -2555,7 +2595,7 @@ def main():
     ap.add_argument("--stock-gamerules", default="2,3",
                     help="Rogue's stock gamerules values tier 4 also boots (Tag, DeathBall)")
     ap.add_argument("--boot-seconds", type=float, default=20, help="tier 4 run time per gametype")
-    ap.add_argument("--only", choices=["save_diff", "load_stock", "dm_smoke", "gametype_boot", "match_flow", "duel", "teams", "warmup", "duel_rotation", "human_duel", "human_teams", "human_vote", "maps", "human_settings", "human_teamlock", "human_join", "human_readyvote", "human_shuffle", "entities", "startup_ruleset", "admin_commands", "human_timeout", "human_admin", "human_loc", "early_commands", "fuzz", "downstream", "monster_kill"])
+    ap.add_argument("--only", choices=["save_diff", "load_stock", "dm_smoke", "gametype_boot", "match_flow", "duel", "teams", "warmup", "duel_rotation", "human_duel", "human_teams", "human_vote", "maps", "human_settings", "human_teamlock", "human_join", "human_readyvote", "human_shuffle", "entities", "startup_ruleset", "admin_commands", "human_timeout", "human_admin", "human_loc", "early_commands", "fuzz", "downstream", "monster_kill", "timer_damage"])
     args = ap.parse_args()
     if args.command == "test" and not args.candidate:
         ap.error("test needs --candidate")
