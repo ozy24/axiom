@@ -31,6 +31,12 @@ stock.
 The menu's Join the Match / Join Queue / Leave Queue / Spectate rows run
 the same code. `team red` / `team blue` still pick a team.
 
+Watching has no limit of its own: stock's `maxspectators` (4 unless set)
+doesn't stop anyone arriving (only a client that connects with its own
+`spectator` userinfo, which KEX clients don't send), so it only refused
+players who asked to stop playing. `spectate` ignores it, except under
+Rogue's `gamerules` modes.
+
 ## Across map changes
 
 Under KEX every human reconnects at each map change, so arriving happens

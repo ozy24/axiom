@@ -208,7 +208,9 @@ chooses to play (`join`, or the menu); players stay in from map to map.
 | `g_auto_join` | 0 | 1: everyone goes straight into play (the smaller team) |
 | `g_inactivity` | 120 | seconds a playing human may go without input (no button, movement or turn) before they are moved to spectate, warned 10 seconds before; at least 15. 0: never. Bots, spectators, timeouts and the intermission don't count. In a live Duel the move is a forfeit, as `spectate` is: a timeout is the way to take a break |
 
-Set them in `server.cfg`. Details: docs/design/joining.md.
+Set them in `server.cfg`. Details: docs/design/joining.md. Any number of
+players may stop playing and watch: stock's `maxspectators` doesn't refuse
+`spectate` in these modes.
 
 ## Running a match from the console
 

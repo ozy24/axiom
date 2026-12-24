@@ -277,6 +277,8 @@ to docs alone (`*.md`, `docs/`) skips both game-test jobs.
 - **Tier 36 typed-limits:** FFA with three simulated players: `set
   timelimit` in a live match moves the clock, one already passed ends the
   match, and so does a typed frag limit of 1 on the next frag (Q2RED only).
+- **Tier 37 spectate-limit:** FFA with four simulated players watching: a
+  fifth, playing, types `spectate` and is let out (Q2RED only).
 - **Tier 8 teams:** `tdm` on q2dm1 and `ctf` on q2ctf1 with four bots and the
   match flow: warmup → live → timelimit, and a match record with both teams
   and every playing client on one; CTF has its four runes once live.
