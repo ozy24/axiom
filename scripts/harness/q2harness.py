@@ -2623,12 +2623,67 @@ at 38 2 cmd ready
     results.append((label, not detail, detail))
 
 
+def tier_duel_vote(args, results):
+    """In Duel only the queue votes (docs/design/voting.md). A live match
+    between Alice and Bob, Carol waiting in the queue, Dave and Eve only
+    watching: Dave can't call a vote, Alice's counts three voters, and Eve's
+    `vote yes` is refused. (Without the fix the watchers could vote the match
+    away.) Q2RED only."""
+    label = "35 duel-vote"
+    rig, why = scenario_rig(args, "t35-duel-vote")
+    if not rig:
+        results.append((label, True, [f"skipped: {why}"]))
+        return
+    rulesets = rig.dir / "baseq2" / "rulesets"
+    rulesets.mkdir(parents=True, exist_ok=True)
+    (rulesets / "duel.cfg").write_text("set match_ready 0\nset match_countdown 3\nset timelimit 5\n")
+    startup = scenario_startup(rig, ["+set", "g_ruleset", "duel", "+map", "q2dm1"])
+    script = """seconds 36
+client 0 name=Alice social=sim-alice puppet
+client 1 name=Bob social=sim-bob puppet
+client 2 name=Carol social=sim-carol puppet
+client 3 name=Dave social=sim-dave puppet
+client 4 name=Eve social=sim-eve puppet
+at 6 0 cmd join
+at 7 1 cmd join
+at 8 2 cmd join
+at 22 3 cmd callvote map q2dm2
+at 25 0 cmd callvote map q2dm3
+at 27 4 cmd vote yes
+at 29 1 cmd vote no
+at 30 2 cmd vote no
+"""
+    log = rig.run(startup, scenario_steps(rig, script), timeout=args.boot_timeout + 100)
+    tap = read_jsonl(rig.dir / "tap.jsonl")
+    detail = []
+    humans = {r["name"]: r["slot"] for r in tap if r.get("type") == "connect" and not r.get("bot")}
+    if len(humans) != 5 or "Match: countdown -> live" not in log:
+        results.append((label, False, [f"humans connected: {sorted(humans)}, or never live"] + error_lines(log, rig)[:20]))
+        return
+    seen = [l.split("Vote: ", 1)[1].strip() for l in log.splitlines() if "Vote: " in l]
+    want = ["Alice called map q2dm3", "map q2dm3 failed"]
+    if seen != want:
+        detail.append(f"vote log {seen}, expected {want}")
+    said = lambda name: [r["args"][0] for r in tap if r.get("type") == "locprint" and r["to"] == humans[name]
+                         and r["base"] == "{}\n" and r["args"]]
+    for name in ("Dave", "Eve"):
+        if not any("Only players in the match can vote" in t for t in said(name)):
+            detail.append(f"{name}, only watching, wasn't refused (told {said(name)})")
+    texts = [r["text"] for r in tap if r.get("type") == "configstring" and r["text"].startswith("VOTE: ")]
+    if not texts or any(" YES 1/3 - " not in t for t in texts):
+        detail.append(f"the status line showed {sorted(set(texts))}, expected YES 1/3 throughout")
+    if rig.returncode != 0:
+        detail.append(f"server exited with code {rig.returncode}")
+    detail += error_lines(log, rig)[:20]
+    results.append((label, not detail, detail))
+
+
 TIERS = (tier_save_diff, tier_load_stock, tier_dm_smoke, tier_gametype_boot, tier_match_flow, tier_duel,
          tier_teams, tier_warmup, tier_duel_rotation, tier_human_duel, tier_human_teams,
          tier_human_vote, tier_maps, tier_human_settings, tier_human_teamlock,
          tier_human_join, tier_human_readyvote, tier_human_shuffle, tier_entities, tier_startup_ruleset,
          tier_admin_commands, tier_human_timeout, tier_human_admin, tier_human_loc, tier_early_commands, tier_fuzz, tier_downstream,
-         tier_monster_kill, tier_timer_damage, tier_duel_forfeit, tier_ready_slot)
+         tier_monster_kill, tier_timer_damage, tier_duel_forfeit, tier_ready_slot, tier_duel_vote)
 
 
 def run_tier(tier, args):
@@ -2734,7 +2789,7 @@ def main():
     ap.add_argument("--stock-gamerules", default="2,3",
                     help="Rogue's stock gamerules values tier 4 also boots (Tag, DeathBall)")
     ap.add_argument("--boot-seconds", type=float, default=20, help="tier 4 run time per gametype")
-    ap.add_argument("--only", choices=["save_diff", "load_stock", "dm_smoke", "gametype_boot", "match_flow", "duel", "teams", "warmup", "duel_rotation", "human_duel", "human_teams", "human_vote", "maps", "human_settings", "human_teamlock", "human_join", "human_readyvote", "human_shuffle", "entities", "startup_ruleset", "admin_commands", "human_timeout", "human_admin", "human_loc", "early_commands", "fuzz", "downstream", "monster_kill", "timer_damage", "duel_forfeit", "ready_slot"])
+    ap.add_argument("--only", choices=["save_diff", "load_stock", "dm_smoke", "gametype_boot", "match_flow", "duel", "teams", "warmup", "duel_rotation", "human_duel", "human_teams", "human_vote", "maps", "human_settings", "human_teamlock", "human_join", "human_readyvote", "human_shuffle", "entities", "startup_ruleset", "admin_commands", "human_timeout", "human_admin", "human_loc", "early_commands", "fuzz", "downstream", "monster_kill", "timer_damage", "duel_forfeit", "ready_slot", "duel_vote"])
     args = ap.parse_args()
     if args.command == "test" and not args.candidate:
         ap.error("test needs --candidate")
