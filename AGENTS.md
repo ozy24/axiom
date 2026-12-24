@@ -266,7 +266,7 @@ to docs alone (`*.md`, `docs/`) skips both game-test jobs.
   match is live the sparks still kill and the server survives (Q2RED only).
 - **Tier 8 teams:** `tdm` on q2dm1 and `ctf` on q2ctf1 with four bots and the
   match flow: warmup → live → timelimit, and a match record with both teams
-  and every playing client on one.
+  and every playing client on one; CTF has its four runes once live.
 
 Each tier has been checked on Q2RED against a deliberately broken build (a soldier with
 one extra health point, a renamed think function) and fails as it should.

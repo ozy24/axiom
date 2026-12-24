@@ -175,6 +175,22 @@ bool Transient(const edict_t *ent)
 	return false;
 }
 
+// The runes are dropped items to stock, so clearing those takes them too: a
+// fresh set, where the mode has them (g_allow_techs, as CTFSetupTechSpawn).
+void ResetRunes()
+{
+	if (strcmp(g_allow_techs->string, "auto") ? !g_allow_techs->integer : !ctf->integer)
+		return;
+	CTFResetTech();
+	int placed = 0;
+	for (uint32_t i = game.maxclients + 1; i < globals.num_edicts; ++i)
+	{
+		const edict_t *ent = g_edicts + i;
+		placed += ent->inuse && ent->item && (ent->item->flags & IF_TECH);
+	}
+	gi.Com_PrintFmt("Runes: {} placed\n", placed);
+}
+
 // Puts the level back to its start: no projectiles or dropped items, the
 // movers (doors, plats, trains...) where they began, every map item present,
 // and every player fresh at a spawn point with a zero score.
@@ -231,6 +247,7 @@ void ResetArena()
 		if (Playing(ent))
 			PutClientInServer(ent);
 	}
+	ResetRunes(); // last: nobody spawns holding one, so there is one of each
 }
 
 // The HUD's match status and clock (docs/design/hud.md): each text lives in a

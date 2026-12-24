@@ -989,7 +989,9 @@ at 16 3 cmd ready
 
 def tier_teams(args, results):
     """TDM and CTF with the match flow: four bots on two teams play warmup ->
-    live -> timelimit, and the record has both teams and every player on one."""
+    live -> timelimit, and the record has both teams and every player on one.
+    CTF's four runes are there once live (going live cleared them); TDM has
+    none (g_allow_techs auto)."""
     for gt in ("tdm", "ctf"):
         rig = RIGS[args.engine_kind](args, args.candidate, f"t8-{gt}")
         bots = (["+set", "sv_bot_brain", "ozbot", "+set", "bot_count", "4", "+set", "bot_skill", "3"]
@@ -1005,6 +1007,9 @@ def tier_teams(args, results):
         seen = ["Match: " + l.split("Match: ", 1)[1].strip() for l in log.splitlines() if "Match: " in l]
         if seen != MATCH_SEQUENCE:
             detail.append(f"transitions {seen}, expected {MATCH_SEQUENCE}")
+        runes = re.findall(r"Runes: (\d+) placed", log.partition("Match: countdown -> live")[2])
+        if runes != (["4"] if gt == "ctf" else []):
+            detail.append(f"runes placed as the match went live: {runes}, expected {'4' if gt == 'ctf' else 'none'}")
         records = sorted(rig.dir.rglob("matches/*.json"))
         if len(records) != 1:
             detail.append(f"{len(records)} match records, expected 1")
