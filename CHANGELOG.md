@@ -10,6 +10,8 @@ change, and every such change is listed here.
   player in a team game crashed the server. The victim's team now loses the point, as for a suicide.
 - **Fixed:** once a match went live, a map trap run by an always-on timer
   (rdm5's underwater sparks) crashed the server when it hurt a player.
+- **Fixed:** CTF's runes vanished as the match went live. A fresh set is
+  now placed then (in any mode with `g_allow_techs 1`).
 
 ## 0.1.0 (2026-11-13): the first public release
 

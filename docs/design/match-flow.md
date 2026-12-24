@@ -107,7 +107,9 @@ match starts fair after warmup:
 2. Remove dropped items, projectiles, gibs, a trigger's delayed firing and
    other transient entities.
 3. Put every item back as at map load (picked-up items respawn now; items with
-   a respawn delay start as spawned).
+   a respawn delay start as spawned). Runes count as dropped items to stock,
+   so step 2 takes them: a fresh set is placed last (`Runes: 4 placed` in the
+   log), where `g_allow_techs` has them.
 4. Respawn every playing client at a fresh spawn point with the starting
    loadout; spectators stay spectators.
 
