@@ -69,3 +69,19 @@ Without all three, the comparison tests report the fix as a regression.
 - **Test:** harness tier 28 (early-commands). It fails against a build
   without the guard (the server crashes).
 - **Saved state:** unchanged.
+
+## 4. A monster's kill crashes a team server
+
+- **Where:** `p_client.cpp`, the end of `ClientObituary`, reached when the
+  killer is not a player. In a team game it takes a point from the team of
+  `attacker->client`, but a monster has no client. The two lines above it
+  rightly use the victim (`self`).
+- **Seen:** 2026-12-23, bots on fact2 with its campaign monsters and
+  `teamplay 1`: the server crashed on this line (debugger) after about ten
+  seconds. It needs `ai_allow_dm_spawn 1` (off by default), which lets
+  monsters spawn in deathmatch. Whether the 2025 retail DLL still has it is
+  not checked.
+- **Fix:** the victim's team loses the point (`[mod]`), as for a suicide.
+- **Test:** harness tier 31 (monster-kill). It fails against a build without
+  the fix (the server crashes).
+- **Saved state:** unchanged.
