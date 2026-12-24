@@ -3,6 +3,13 @@
 
 #include <algorithm>
 
+int Duel_Loser(int first_score, bool first_left, int second_score, bool second_left)
+{
+	if (first_left || second_left)
+		return first_left && second_left ? -1 : first_left ? 0 : 1;
+	return first_score < second_score ? 0 : 1;
+}
+
 void DuelQueue::Sync(const std::vector<std::string> &present, bool keep_absent)
 {
 	if (!keep_absent)

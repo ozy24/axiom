@@ -60,7 +60,9 @@ it returns the reason, such as `"forfeit"` or `"capturelimit"`, or null),
 to play: Duel's queue; kept across a map change, docs/design/joining.md)
 and `scoreboard` (its own board under `g_scoreboard 1`, within the byte
 budget it's given; stock's clock and intermission line follow it;
-docs/design/scoreboard.md). The
+docs/design/scoreboard.md)
+and `record` (what only the gametype knows, for the match record: who
+forfeited a duel). The
 `DMGame.ClientBegin` gate is relaxed (`[mod]` in `p_client.cpp`) because Duel
 installs it.
 
@@ -69,7 +71,7 @@ installs it.
 | id | title | hooks | notes |
 |---|---|---|---|
 | `ffa` | Free For All | none | stock deathmatch; the default |
-| `duel` | Duel | `ClientBegin`; `frame`, `match_over`, `match_ended`, `client_command`, `waiting`, `scoreboard` | 1v1 play queue (`gametypes/duel/`) of those who asked (`join`): the front two play, the rest spectate (`queue` lists it); a duellist leaving is a forfeit; the loser rotates to the back. Ruleset `duel` |
+| `duel` | Duel | `ClientBegin`; `frame`, `match_over`, `match_ended`, `client_command`, `waiting`, `scoreboard`, `record` | 1v1 play queue (`gametypes/duel/`) of those who asked (`join`): the front two play, the rest spectate (`queue` lists it); a duellist leaving a live match is a forfeit, and nobody takes their place in it (with no human left playing, against a bot, the match goes back to warmup as in every mode); the loser rotates to the back. Ruleset `duel` |
 | `tdm` | Team Deathmatch | none | stock teamplay (`retail_mode` `teamplay`). The match flow scores it by team frags; fraglimit is on team totals, as stock. Ruleset `tdm` |
 | `ctf` | Capture The Flag | `match_over` (capturelimit) | stock CTF (`retail_mode` `ctf`). The match flow scores it by captures; the arena reset sends the flags home. Ruleset `ctf` |
 

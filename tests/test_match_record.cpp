@@ -53,6 +53,17 @@ TEST_CASE("the record carries the mod, the match and the players, best first")
 	CHECK(v["winner"].asString() == "Ann");
 }
 
+TEST_CASE("a forfeit: the leaver is marked, and the one who stayed wins with fewer frags")
+{
+	MatchRecord r = Sample();
+	r.players = {{"Ann", 7, false, false, "", 0, true}, {"Bob", 3, true, false, ""}, {"Cat", 0, false, false, ""}};
+	const Json::Value v = Parse(Core_MatchRecord_ToJson(r));
+	CHECK(v["winner"].asString() == "Bob");
+	CHECK(v["players"][1]["name"].asString() == "Ann");
+	CHECK(v["players"][1]["forfeited"].asBool());
+	CHECK_FALSE(v["players"][0].isMember("forfeited"));
+}
+
 TEST_CASE("a tie at the top has no winner")
 {
 	MatchRecord r = Sample();

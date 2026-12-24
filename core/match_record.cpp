@@ -37,6 +37,8 @@ std::string Core_MatchRecord_ToJson(const MatchRecord &r)
 		v["bot"] = p.bot;
 		if (!p.team.empty())
 			v["team"] = p.team;
+		if (p.forfeited)
+			v["forfeited"] = true;
 		list.append(v);
 	}
 	root["players"] = list;

@@ -237,7 +237,8 @@ set g_matchlog_dir "matches"   // empty (the default): none written
 Each finished match is written as one JSON file,
 `<yyyymmdd-hhmmss>-<map>.json` (UTC): the gametype, ruleset, map, why it
 ended, how long it was live, every player's score and team, the teams'
-scores and the winner. The log says where (`Match record: ...`). A
+scores and the winner. A duellist who left a live match is marked
+`"forfeited": true`, with their score as they left. The log says where (`Match record: ...`). A
 relative directory goes in the game folder on Q2RED, and under the
 server's working directory elsewhere.
 

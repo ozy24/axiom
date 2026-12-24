@@ -11,6 +11,11 @@
 #include <string>
 #include <vector>
 
+// Which of a finished match's two duellists lost: 0 or 1, or -1 if neither
+// stayed. Leaving is a forfeit whatever the score; else the lower score loses,
+// and on a tie the challenger (second in line), so the champion stays on.
+int Duel_Loser(int first_score, bool first_left, int second_score, bool second_left);
+
 class DuelQueue
 {
   public:
