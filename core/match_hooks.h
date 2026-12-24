@@ -53,6 +53,9 @@ bool Core_Match_BackToWarmup(const char *why);
 void Core_Match_LimitsChanged();
 bool Core_Match_Playing(const edict_t *ent); // in the match: begun, not a spectator, on a team in team modes
 bool Core_Match_IsReady(const edict_t *ent); // bots always are
+// From ClientDisconnect: their `ready` goes with them. Here, not by the frame:
+// none runs on an emptied server before the slot's next client.
+void Core_Match_Disconnect(const edict_t *ent);
 // `announce` false: no messages at all (a captain's readyteam says it once).
 void Core_Match_SetReady(edict_t *ent, bool ready, bool announce = true);
 

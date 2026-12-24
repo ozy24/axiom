@@ -2571,12 +2571,64 @@ at {ended + 4} 1 cmd queue
         results.append((label, not detail, detail))
 
 
+def tier_ready_slot(args, results):
+    """`ready` belongs to the player who typed it, for one match. FFA in a
+    ready-up warmup, three simulated players: Alice readies and leaves the
+    server empty (no frame runs then), Carol gets her slot, Bob readies: no countdown until Carol has readied too.
+    Then `sv resetmatch` on the live match: the warmup waits for `ready`
+    again. (Without the fix Carol was ready on arriving, and the reset match
+    started again by itself.) Q2RED only."""
+    label = "34 ready-slot"
+    rig, why = scenario_rig(args, "t34-ready")
+    if not rig:
+        results.append((label, True, [f"skipped: {why}"]))
+        return
+    rulesets = rig.dir / "baseq2" / "rulesets"
+    rulesets.mkdir(parents=True, exist_ok=True)
+    (rulesets / "ffa.cfg").write_text("set match_ready 1\nset match_countdown 3\nset timelimit 5\n")
+    startup = scenario_startup(rig, ["+set", "g_auto_join", "1", "+set", "g_ruleset", "ffa", "+map", "q2dm1"])
+    script = """seconds 66
+client 0 name=Alice social=sim-alice puppet
+client 1 name=Bob social=sim-bob join=22 puppet
+client 2 name=Carol social=sim-carol join=12 puppet
+at 6 0 cmd ready
+at 8 0 disconnect
+at 30 1 cmd ready
+at 36 2 cmd score
+at 38 2 cmd ready
+"""
+    log = rig.run(startup, scenario_steps(rig, script, [
+        ("wait", r"Match: countdown -> live", 60), ("sleep", 2), ("cmd", "sv resetmatch")]), timeout=args.boot_timeout + 140)
+    tap = read_jsonl(rig.dir / "tap.jsonl")
+    detail = []
+    slots = {r["name"]: r["slot"] for r in tap if r.get("type") == "connect" and not r.get("bot")}
+    if set(slots) != {"Alice", "Bob", "Carol"} or slots["Alice"] != slots["Carol"]:
+        detail.append(f"slots {slots}: Carol should have taken Alice's, so nothing was tested")
+    readied = [r for r in tap if r.get("type") == "locprint" and r["base"] == "{} is ready.\n"
+               and r["args"] == [f"##P{slots.get('Carol')}"]]
+    starting = next((r["t"] for r in tap if r.get("type") == "locprint" and r["args"] == ["Match starting"]), None)
+    # Alice's own broadcast has the same token: Carol's is the last.
+    if starting is None:
+        detail.append("the match never started")
+    elif len(readied) < 2 or starting < readied[-1]["t"]:
+        detail.append("the countdown started before Carol had typed `ready`")
+    after = log.partition("Match: back to warmup (reset by the server)")[2]
+    if not after:
+        detail.append("the match wasn't reset")
+    elif "Match: warmup -> countdown" in after:
+        detail.append("after `sv resetmatch` the countdown started with nobody ready")
+    if rig.returncode != 0:
+        detail.append(f"server exited with code {rig.returncode}")
+    detail += error_lines(log, rig)[:20]
+    results.append((label, not detail, detail))
+
+
 TIERS = (tier_save_diff, tier_load_stock, tier_dm_smoke, tier_gametype_boot, tier_match_flow, tier_duel,
          tier_teams, tier_warmup, tier_duel_rotation, tier_human_duel, tier_human_teams,
          tier_human_vote, tier_maps, tier_human_settings, tier_human_teamlock,
          tier_human_join, tier_human_readyvote, tier_human_shuffle, tier_entities, tier_startup_ruleset,
          tier_admin_commands, tier_human_timeout, tier_human_admin, tier_human_loc, tier_early_commands, tier_fuzz, tier_downstream,
-         tier_monster_kill, tier_timer_damage, tier_duel_forfeit)
+         tier_monster_kill, tier_timer_damage, tier_duel_forfeit, tier_ready_slot)
 
 
 def run_tier(tier, args):
@@ -2682,7 +2734,7 @@ def main():
     ap.add_argument("--stock-gamerules", default="2,3",
                     help="Rogue's stock gamerules values tier 4 also boots (Tag, DeathBall)")
     ap.add_argument("--boot-seconds", type=float, default=20, help="tier 4 run time per gametype")
-    ap.add_argument("--only", choices=["save_diff", "load_stock", "dm_smoke", "gametype_boot", "match_flow", "duel", "teams", "warmup", "duel_rotation", "human_duel", "human_teams", "human_vote", "maps", "human_settings", "human_teamlock", "human_join", "human_readyvote", "human_shuffle", "entities", "startup_ruleset", "admin_commands", "human_timeout", "human_admin", "human_loc", "early_commands", "fuzz", "downstream", "monster_kill", "timer_damage", "duel_forfeit"])
+    ap.add_argument("--only", choices=["save_diff", "load_stock", "dm_smoke", "gametype_boot", "match_flow", "duel", "teams", "warmup", "duel_rotation", "human_duel", "human_teams", "human_vote", "maps", "human_settings", "human_teamlock", "human_join", "human_readyvote", "human_shuffle", "entities", "startup_ruleset", "admin_commands", "human_timeout", "human_admin", "human_loc", "early_commands", "fuzz", "downstream", "monster_kill", "timer_damage", "duel_forfeit", "ready_slot"])
     args = ap.parse_args()
     if args.command == "test" and not args.candidate:
         ap.error("test needs --candidate")

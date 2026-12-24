@@ -2952,6 +2952,7 @@ void ClientDisconnect(edict_t *ent)
 
 	Core_EyeCam_Disconnect(ent); // [mod]
 	Core_Vote_Disconnect(ent);   // [mod]
+	Core_Match_Disconnect(ent);  // [mod]
 
 	// ZOID
 	CTFDeadDropFlag(ent);

@@ -268,6 +268,9 @@ to docs alone (`*.md`, `docs/`) skips both game-test jobs.
   the live match by `spectate`, by dropping early in the level, later,
   and in a timeout (a newcomer in her slot, or Alice back before it ends). Each is a forfeit: Carol never takes her place, Bob wins
   and stays first in the queue, the record says who forfeited (Q2RED only).
+- **Tier 34 ready-slot:** FFA ready-up with three simulated players: Alice
+  readies and leaves, Carol takes her slot and isn't ready until she says
+  so; after `sv resetmatch` the warmup waits for everyone again (Q2RED only).
 - **Tier 8 teams:** `tdm` on q2dm1 and `ctf` on q2ctf1 with four bots and the
   match flow: warmup → live → timelimit, and a match record with both teams
   and every playing client on one; CTF has its four runes once live.

@@ -428,6 +428,7 @@ void Act(const std::vector<MatchAction> &actions)
 			break; // shown by the HUD's big digits (Core_Match_SetStats)
 		case MatchActionKind::ResetArena:
 			Core_Timeout_NewMatch(); // every side has its timeout again
+			ready.fill(false);       // a `ready` counts for one match: back in warmup, everyone says it again
 			ResetArena();
 			break;
 		case MatchActionKind::EndMatch:
@@ -458,6 +459,9 @@ void Core_Match_Frame()
 			gi.Com_PrintFmt("Match: {}\n", MatchStateName(match.State()));
 	}
 	last_time = level.time;
+	// A player who stops playing isn't ready any more (one who leaves: Core_Match_Disconnect).
+	for (uint32_t i = 0; i < game.maxclients; ++i)
+		ready[i] = ready[i] && Playing(ClientEdict(i));
 	Core_Teams_Frame();
 	Core_Join_Frame();
 	Core_Scoreboard_Frame();
@@ -768,6 +772,11 @@ bool Core_Match_IsReady(const edict_t *ent)
 {
 	// Bots can't type `ready`; the match counts them ready, and so do the boards.
 	return ready[(uint32_t)(ent - g_edicts) - 1] || (ent->svflags & SVF_BOT);
+}
+
+void Core_Match_Disconnect(const edict_t *ent)
+{
+	ready[(uint32_t)(ent - g_edicts) - 1] = false;
 }
 
 void Core_Match_SetReady(edict_t *ent, bool want_ready, bool announce)
