@@ -8,6 +8,8 @@ change, and every such change is listed here.
 
 - **Fixed (stock bug):** with `ai_allow_dm_spawn 1`, a monster killing a
   player in a team game crashed the server. The victim's team now loses the point, as for a suicide.
+- **Fixed:** once a match went live, a map trap run by an always-on timer
+  (rdm5's underwater sparks) crashed the server when it hurt a player.
 
 ## 0.1.0 (2026-11-13): the first public release
 

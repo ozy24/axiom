@@ -52,6 +52,7 @@ struct MoverState
 	gtime_t think_in; // nextthink - the snapshot's time; 0 = none
 	bool thinks = false;
 	edict_t *target_ent = nullptr;
+	edict_t *activator = nullptr; // a timer on from the start is its own: its targets' damage needs an attacker
 	int32_t sound = 0, frame = 0, skinnum = 0;
 	effects_t effects = EF_NONE;
 	renderfx_t renderfx = RF_NONE;
@@ -131,6 +132,7 @@ void Take()
 		m.thinks = ent->nextthink > 0_ms;
 		m.think_in = m.thinks ? ent->nextthink - level.time : 0_ms;
 		m.target_ent = ent->target_ent;
+		m.activator = ent->activator;
 		m.sound = ent->s.sound;
 		m.frame = ent->s.frame;
 		m.skinnum = ent->s.skinnum;
@@ -188,7 +190,7 @@ int Core_Movers_Reset()
 		ent->health = m.health;
 		ent->count = m.count;
 		ent->takedamage = m.takedamage;
-		ent->activator = nullptr;
+		ent->activator = m.activator;
 		if (!strcmp(ent->classname, "func_areaportal"))
 			gi.SetAreaPortalState(ent->style, ent->count != 0); // a door's portal, closed with it
 		gi.linkentity(ent);
