@@ -18,6 +18,8 @@ change, and every such change is listed here.
 - **Fixed:** `ready` stuck to a player's slot: a newcomer taking a ready
   player's place was ready too, and after `sv resetmatch` the match started
   again at once. It now goes with the player, and counts for one match.
+- **Fixed:** in Duel, people who only watched could call votes, and counted
+  as voters. Now the duellists and the queue do.
 
 ## 0.1.0 (2026-11-13): the first public release
 

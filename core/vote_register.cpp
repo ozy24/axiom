@@ -78,14 +78,15 @@ bool IsCtf(const GametypeDef *gt)
 	return gt && !strcmp(gt->retail_mode, "ctf");
 }
 
-// Who counts: humans in the match; in Duel, everyone waiting in the queue too.
+// Who counts: humans in the match; in Duel, everyone in the queue too, but not
+// those who only watch.
 bool IsVoter(const edict_t *ent)
 {
 	if (!ent->inuse || !ent->client || !ent->client->pers.connected || !ent->client->pers.spawned ||
 	    (ent->svflags & SVF_BOT))
 		return false;
 	const GametypeDef *gt = Core_Gametype_Active();
-	return Core_Match_Playing(ent) || (gt && !strcmp(gt->id, "duel"));
+	return Core_Match_Playing(ent) || (gt && gt->waiting && gt->waiting(ent));
 }
 
 // A client's team as readyteam names it: "red", "blue", or empty.

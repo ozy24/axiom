@@ -271,6 +271,9 @@ to docs alone (`*.md`, `docs/`) skips both game-test jobs.
 - **Tier 34 ready-slot:** FFA ready-up with three simulated players: Alice
   readies and leaves, Carol takes her slot and isn't ready until she says
   so; after `sv resetmatch` the warmup waits for everyone again (Q2RED only).
+- **Tier 35 duel-vote:** a live Duel with one player queued and two only
+  watching: a watcher's `callvote` and `vote` are refused, and the count
+  is the queue's three (Q2RED only).
 - **Tier 8 teams:** `tdm` on q2dm1 and `ctf` on q2ctf1 with four bots and the
   match flow: warmup → live → timelimit, and a match record with both teams
   and every playing client on one; CTF has its four runes once live.
