@@ -279,6 +279,8 @@ to docs alone (`*.md`, `docs/`) skips both game-test jobs.
   match, and so does a typed frag limit of 1 on the next frag (Q2RED only).
 - **Tier 37 spectate-limit:** FFA with four simulated players watching: a
   fifth, playing, types `spectate` and is let out (Q2RED only).
+- **Tier 38 vote-reconnect:** FFA warmup with `g_vote_limit 1`: Alice's vote
+  fails, she reconnects, and her next call is refused; Bob's isn't (Q2RED only).
 - **Tier 8 teams:** `tdm` on q2dm1 and `ctf` on q2ctf1 with four bots and the
   match flow: warmup → live → timelimit, and a match record with both teams
   and every playing client on one; CTF has its four runes once live.

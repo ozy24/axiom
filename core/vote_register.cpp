@@ -354,8 +354,8 @@ void Call(edict_t *ent, std::string_view kind_name, std::string_view arg)
 	}
 	if (p.kind == VoteKind::ReadyTeam && ent)
 		p.arg = TeamWord(ent); // a player readies their own team
-	const VoteError e =
-	    vote.Call(ent ? Slot(ent) : Vote::kServer, p, Choices(), Live(), Voters(p), level.time.milliseconds());
+	const VoteError e = vote.Call(ent ? Slot(ent) : Vote::kServer, p, Choices(), Live(), Voters(p),
+	                              level.time.milliseconds(), ent ? Core_PlayerKey(ent) : std::string());
 	if (e != VoteError::None)
 	{
 		if (const std::string text = Core_Vote_ErrorText(e, vote.Config(), p, Choices()); !text.empty())

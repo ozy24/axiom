@@ -323,6 +323,22 @@ std::string Core_Vote_ErrorText(VoteError e, const VoteConfig &config, const Vot
 	return {};
 }
 
+// A caller without a key of their own: the slot's, as Core_PlayerKey writes it.
+static std::string SlotKey(int id)
+{
+	return "slot:" + std::to_string(id);
+}
+
+void Vote::Forget(int id)
+{
+	const std::string key = SlotKey(id);
+	answers_.erase(id);
+	calls_.erase(key);
+	failed_at_ms_.erase(key);
+	if (caller_ == key)
+		caller_.clear();
+}
+
 void Vote::Reset()
 {
 	state_ = State::Idle;
@@ -333,10 +349,11 @@ void Vote::Reset()
 }
 
 VoteError Vote::Call(int caller, VoteProposal proposal, const VoteChoices &choices, bool live,
-                     const std::vector<int> &voters, int64_t now_ms)
+                     const std::vector<int> &voters, int64_t now_ms, const std::string &who)
 {
 	proposal.arg = Lower(proposal.arg);
 	const bool server = caller == kServer;
+	const std::string key = server ? "" : who.empty() ? SlotKey(caller) : who;
 	if (state_ != State::Idle)
 		return VoteError::InProgress;
 	if (!server)
@@ -349,9 +366,9 @@ VoteError Vote::Call(int caller, VoteProposal proposal, const VoteChoices &choic
 			return VoteError::MatchLive;
 		if (!IsVoter(voters, caller))
 			return VoteError::NotVoter;
-		if (config_.call_limit > 0 && calls_[caller] >= config_.call_limit)
+		if (config_.call_limit > 0 && calls_[key] >= config_.call_limit)
 			return VoteError::LimitReached;
-		if (auto it = failed_at_ms_.find(caller);
+		if (auto it = failed_at_ms_.find(key);
 		    it != failed_at_ms_.end() && now_ms - it->second < config_.fail_cooldown_ms)
 			return VoteError::Cooldown;
 	}
@@ -416,13 +433,13 @@ VoteError Vote::Call(int caller, VoteProposal proposal, const VoteChoices &choic
 
 	state_ = State::Open;
 	proposal_ = std::move(proposal);
-	caller_ = caller;
+	caller_ = key;
 	since_ms_ = now_ms;
 	answers_.clear();
 	if (!server)
 	{
 		answers_[caller] = true;
-		++calls_[caller];
+		++calls_[key];
 	}
 	Recount(voters);
 	return VoteError::None;
@@ -456,7 +473,7 @@ void Vote::Recount(const std::vector<int> &voters)
 
 void Vote::Fail(int64_t now_ms)
 {
-	if (caller_ != kServer)
+	if (!caller_.empty())
 		failed_at_ms_[caller_] = now_ms;
 	state_ = State::Idle;
 	answers_.clear();

@@ -268,6 +268,44 @@ TEST_CASE("vote: a slot's next client doesn't inherit its calls or cooldown")
 	CHECK(v.Call(0, Map("q2dm2"), Choices(), false, voters, 30) == VoteError::None);
 }
 
+TEST_CASE("vote: a caller known by key keeps their calls and cooldown through a reconnect")
+{
+	VoteConfig c = AllKinds();
+	c.call_limit = 2;
+	Vote v(c);
+	const std::vector<int> voters{0, 1, 2};
+	REQUIRE(v.Call(0, Map("q2dm2"), Choices(), false, voters, 0, "id:ann") == VoteError::None);
+	// Ann leaves with her vote open, and Cat takes her slot: the vote's
+	// failure is Ann's, not Cat's.
+	v.Forget(0);
+	REQUIRE(v.Cast(1, false, voters) == VoteError::None);
+	REQUIRE(v.Cast(2, false, voters) == VoteError::None);
+	REQUIRE(v.Update(voters, 10) == VoteEvent::Failed);
+	// Back in another slot, Ann still waits.
+	CHECK(v.Call(1, Map("q2dm2"), Choices(), false, voters, 20, "id:ann") == VoteError::Cooldown);
+	CHECK(v.Call(0, Map("q2dm2"), Choices(), false, voters, 20, "id:cat") == VoteError::None);
+	REQUIRE(v.Cancel());
+	// Her second call; then the map's limit, whichever slot she's in.
+	const int64_t later = 20 + c.fail_cooldown_ms;
+	REQUIRE(v.Call(1, Map("q2dm2"), Choices(), false, voters, later, "id:ann") == VoteError::None);
+	REQUIRE(v.Cancel());
+	v.Forget(1);
+	CHECK(v.Call(2, Map("q2dm2"), Choices(), false, voters, later + 1, "id:ann") == VoteError::LimitReached);
+	v.Reset(); // a new level
+	CHECK(v.Call(2, Map("q2dm2"), Choices(), false, voters, 0, "id:ann") == VoteError::None);
+}
+
+TEST_CASE("vote: a caller without a key who leaves takes their cooldown along")
+{
+	Vote v(AllKinds());
+	const std::vector<int> voters{0, 1};
+	REQUIRE(v.Call(0, Map("q2dm2"), Choices(), false, voters, 0) == VoteError::None);
+	v.Forget(0);
+	REQUIRE(v.Cast(1, false, voters) == VoteError::None);
+	REQUIRE(v.Update(voters, 10) == VoteEvent::Failed);
+	CHECK(v.Call(0, Map("q2dm2"), Choices(), false, voters, 20) == VoteError::None);
+}
+
 namespace
 {
 VoteConfig Settings()

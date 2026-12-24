@@ -2750,12 +2750,58 @@ at 13 3 cmd spectate
     results.append((label, not detail, detail))
 
 
+def tier_vote_reconnect(args, results):
+    """Reconnecting doesn't clear a player's vote limits. FFA warmup,
+    g_vote_limit 1: Alice's vote fails, she drops and comes back, and her next
+    call is refused; Bob's own is not. (Without the fix hers was taken.)
+    Q2RED only."""
+    label = "38 vote-reconnect"
+    rig, why = scenario_rig(args, "t38-reconnect")
+    if not rig:
+        results.append((label, True, [f"skipped: {why}"]))
+        return
+    rulesets = rig.dir / "baseq2" / "rulesets"
+    rulesets.mkdir(parents=True, exist_ok=True)
+    (rulesets / "ffa.cfg").write_text("set match_minplayers 99\n")
+    startup = scenario_startup(rig, ["+set", "g_auto_join", "1", "+set", "g_vote_limit", "1", "+set", "g_vote_cooldown", "0",
+                                     "+set", "g_ruleset", "ffa", "+map", "q2dm1"])
+    script = """seconds 34
+client 0 name=Alice social=sim-alice puppet
+client 1 name=Bob social=sim-bob puppet
+client 2 name=Carol social=sim-carol puppet
+at 7 0 cmd callvote map q2dm2
+at 8 1 cmd vote no
+at 8 2 cmd vote no
+at 11 0 disconnect
+at 14 0 rejoin
+at 24 0 cmd callvote map q2dm3
+at 27 1 cmd callvote map q2dm4
+at 28 0 cmd vote no
+at 28 2 cmd vote no
+"""
+    log = rig.run(startup, scenario_steps(rig, script), timeout=args.boot_timeout + 100)
+    tap = read_jsonl(rig.dir / "tap.jsonl")
+    detail = []
+    seen = [l.split("Vote: ", 1)[1].strip() for l in log.splitlines() if "Vote: " in l]
+    want = ["Alice called map q2dm2", "map q2dm2 failed", "Bob called map q2dm4", "map q2dm4 failed"]
+    if seen != want:
+        detail.append(f"vote log {seen}, expected {want}")
+    if sum(r.get("type") == "connect" and r["name"] == "Alice" for r in tap) != 2:
+        detail.append("Alice didn't reconnect once, so nothing was tested")
+    if not any(r.get("type") == "locprint" and any("called your 1 votes" in a for a in r["args"]) for r in tap):
+        detail.append("Alice's call after reconnecting wasn't refused for the limit")
+    if rig.returncode != 0:
+        detail.append(f"server exited with code {rig.returncode}")
+    detail += error_lines(log, rig)[:20]
+    results.append((label, not detail, detail))
+
+
 TIERS = (tier_save_diff, tier_load_stock, tier_dm_smoke, tier_gametype_boot, tier_match_flow, tier_duel,
          tier_teams, tier_warmup, tier_duel_rotation, tier_human_duel, tier_human_teams,
          tier_human_vote, tier_maps, tier_human_settings, tier_human_teamlock,
          tier_human_join, tier_human_readyvote, tier_human_shuffle, tier_entities, tier_startup_ruleset,
          tier_admin_commands, tier_human_timeout, tier_human_admin, tier_human_loc, tier_early_commands, tier_fuzz, tier_downstream,
-         tier_monster_kill, tier_timer_damage, tier_duel_forfeit, tier_ready_slot, tier_duel_vote, tier_typed_limits, tier_spectate_limit)
+         tier_monster_kill, tier_timer_damage, tier_duel_forfeit, tier_ready_slot, tier_duel_vote, tier_typed_limits, tier_spectate_limit, tier_vote_reconnect)
 
 
 def run_tier(tier, args):
@@ -2861,7 +2907,7 @@ def main():
     ap.add_argument("--stock-gamerules", default="2,3",
                     help="Rogue's stock gamerules values tier 4 also boots (Tag, DeathBall)")
     ap.add_argument("--boot-seconds", type=float, default=20, help="tier 4 run time per gametype")
-    ap.add_argument("--only", choices=["save_diff", "load_stock", "dm_smoke", "gametype_boot", "match_flow", "duel", "teams", "warmup", "duel_rotation", "human_duel", "human_teams", "human_vote", "maps", "human_settings", "human_teamlock", "human_join", "human_readyvote", "human_shuffle", "entities", "startup_ruleset", "admin_commands", "human_timeout", "human_admin", "human_loc", "early_commands", "fuzz", "downstream", "monster_kill", "timer_damage", "duel_forfeit", "ready_slot", "duel_vote", "typed_limits", "spectate_limit"])
+    ap.add_argument("--only", choices=["save_diff", "load_stock", "dm_smoke", "gametype_boot", "match_flow", "duel", "teams", "warmup", "duel_rotation", "human_duel", "human_teams", "human_vote", "maps", "human_settings", "human_teamlock", "human_join", "human_readyvote", "human_shuffle", "entities", "startup_ruleset", "admin_commands", "human_timeout", "human_admin", "human_loc", "early_commands", "fuzz", "downstream", "monster_kill", "timer_damage", "duel_forfeit", "ready_slot", "duel_vote", "typed_limits", "spectate_limit", "vote_reconnect"])
     args = ap.parse_args()
     if args.command == "test" and not args.candidate:
         ap.error("test needs --candidate")
