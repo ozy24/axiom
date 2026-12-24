@@ -15,6 +15,9 @@ change, and every such change is listed here.
 - **Fixed:** leaving a live Duel is a forfeit with players waiting too; the
   next in the queue used to take the leaver's place and the match went on.
   The match record lists who forfeited (`"forfeited": true`), gone or not.
+- **Fixed:** `ready` stuck to a player's slot: a newcomer taking a ready
+  player's place was ready too, and after `sv resetmatch` the match started
+  again at once. It now goes with the player, and counts for one match.
 
 ## 0.1.0 (2026-11-13): the first public release
 

@@ -42,7 +42,9 @@ game plays.
   2026-10-29). The log names the loadout once a level (`Warmup: loadout
   ...`). The match going live respawns everyone with stock's start. Each
   player toggles `ready` (console command). The countdown starts when every
-  required player is ready, and there are at least `match_minplayers`
+  required player is ready (a `ready` goes with the player who leaves or
+  stops playing, and counts for one match: after a reset everyone readies
+  again), and there are at least `match_minplayers`
   playing, bots counted (as MuffMode's `minplayers`: one human and the
   engine's bot fill can start a match). A match also needs a human: bots
   alone only ever warm up, unless `match_allow_no_humans 1` (Chris,
