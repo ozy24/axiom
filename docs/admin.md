@@ -137,7 +137,7 @@ your `rulesets/ctf.cfg`.
 
 | | |
 |---|---|
-| `sv ruleset <name>` | switch: its settings apply at once, its gametype at the next map, so follow it with one (`map q2dm2`) |
+| `sv ruleset <name>` | switch: its settings apply at once, its gametype at the next map, so follow it with one (`map q2dm2`). In a live match its time and frag limits count at once too, and end the match if already passed |
 | `sv rulesets` | list every mode and where its settings come from |
 | `callvote gametype <name>` | players' way: a vote, which reloads the map |
 

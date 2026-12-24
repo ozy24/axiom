@@ -48,8 +48,9 @@ bool Core_Match_InPlay(); // being played: live or between rounds; with the flow
 // a duellist out ("a player removed"), or `sv resetmatch`. `why` goes in the
 // log line. False (nothing done) outside play or with the flow off.
 bool Core_Match_BackToWarmup(const char *why);
-// The timelimit or fraglimit cvar changed (a passed setting vote): the match
-// under way takes the new limits without a restart (Match::ChangeLimits).
+// The timelimit or fraglimit cvar changed (a passed setting vote; anything
+// else is noticed on the next frame): the match under way takes the new
+// limits without a restart (Match::ChangeLimits).
 void Core_Match_LimitsChanged();
 bool Core_Match_Playing(const edict_t *ent); // in the match: begun, not a spectator, on a team in team modes
 bool Core_Match_IsReady(const edict_t *ent); // bots always are
