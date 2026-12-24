@@ -501,6 +501,12 @@ void Core_Match_Frame()
 		return;
 	}
 
+	// The limits reach a match under way too, however they were changed (a
+	// `set`, a ruleset): the HUD and the scoreboard already show the new ones.
+	if (const MatchConfig c = ReadConfig();
+	    c.timelimit_ms != match.Config().timelimit_ms || c.fraglimit != match.Config().fraglimit)
+		Core_Match_LimitsChanged();
+
 	const MatchState before = match.State();
 	const std::vector<MatchAction> actions = match.Update(Snapshot());
 	if (match.State() != before)

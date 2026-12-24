@@ -67,7 +67,8 @@ game plays.
 - **LIVE:** on entry, the **arena reset** (below) runs and scores are zeroed.
   The end conditions are stock's (`timelimit`, `fraglimit`) plus the
   gametype's (`CheckDMRules` hook), so a gametype that ends on something else
-  (captures) uses its hook. While one human is playing the match
+  (captures) uses its hook. The limits can change under way: a vote, or an
+  admin's `set`, counts at once, still from LIVE (overtime keeps its own end). While one human is playing the match
   goes on; when every human has left (LIVE or overtime),
   it goes back to WARMUP with the arena reset and scores zeroed, so the
   next to arrive don't find a match the bots played (not with

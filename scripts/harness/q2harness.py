@@ -2678,12 +2678,52 @@ at 30 2 cmd vote no
     results.append((label, not detail, detail))
 
 
+def tier_typed_limits(args, results):
+    """An admin's `set timelimit` / `set fraglimit` in a live match counts, as
+    a vote's does. FFA with three simulated players, 10 minutes: a typed 7
+    moves the clock at once, and a typed limit already passed ends the match.
+    A frag limit of 1 typed in the next match ends it on the first frag
+    (g_instagib, so that one comes soon). (Without the fix the match kept its old limits.) Q2RED only."""
+    label = "36 typed-limits"
+    rig, why = scenario_rig(args, "t36-limits")
+    if not rig:
+        results.append((label, True, [f"skipped: {why}"]))
+        return
+    rulesets = rig.dir / "baseq2" / "rulesets"
+    rulesets.mkdir(parents=True, exist_ok=True)
+    (rulesets / "ffa.cfg").write_text("set match_ready 0\nset match_countdown 3\nset match_overtime 0\nset timelimit 10\nset fraglimit 0\nset g_instagib 1\n")
+    startup = scenario_startup(rig, ["+set", "g_auto_join", "1", "+set", "g_ruleset", "ffa", "+map", "q2dm1"])
+    script = """seconds 130
+client 0 name=Alice social=sim-alice puppet
+client 1 name=Bob social=sim-bob puppet
+client 2 name=Carol social=sim-carol puppet
+"""
+    log = rig.run(startup, scenario_steps(rig, script, [
+        ("wait", r"Match: countdown -> live", 60), ("sleep", 7), ("cmd", "set timelimit 7"), ("sleep", 3),
+        ("cmd", "set timelimit 0.1"), ("sleep", 3), ("cmd", "set timelimit 10"), ("cmd", "gamemap q2dm1"),
+        ("wait", r"Match: countdown -> live", 60, 2), ("cmd", "set fraglimit 1"), ("sleep", 60), ("cmd", "sv match")]), timeout=args.boot_timeout + 205)
+    tap = read_jsonl(rig.dir / "tap.jsonl")
+    detail = []
+    first, _, second = log.partition("Match: warmup -> countdown")[2].partition("Match: warmup -> countdown")
+    if "Match: ended (timelimit)" not in first:
+        detail.append("a typed time limit already passed didn't end the match")
+    clocks = [r["text"] for r in tap if r.get("type") == "configstring" and re.fullmatch(r"\d+:\d\d", r["text"])]
+    if not any(re.fullmatch(r"6:\d\d", c) for c in clocks):
+        detail.append(f"the clock never moved to the typed 7 minutes (saw {sorted(set(clocks))[:12]})")
+    if "Match: ended (fraglimit)" not in second.partition("Match: countdown -> live")[2]:
+        detail.append("a typed frag limit of 1 didn't end the second match within a minute")
+    if rig.returncode != 0:
+        detail.append(f"server exited with code {rig.returncode}")
+    detail += error_lines(log, rig)[:20]
+    results.append((label, not detail, detail))
+
+
 TIERS = (tier_save_diff, tier_load_stock, tier_dm_smoke, tier_gametype_boot, tier_match_flow, tier_duel,
          tier_teams, tier_warmup, tier_duel_rotation, tier_human_duel, tier_human_teams,
          tier_human_vote, tier_maps, tier_human_settings, tier_human_teamlock,
          tier_human_join, tier_human_readyvote, tier_human_shuffle, tier_entities, tier_startup_ruleset,
          tier_admin_commands, tier_human_timeout, tier_human_admin, tier_human_loc, tier_early_commands, tier_fuzz, tier_downstream,
-         tier_monster_kill, tier_timer_damage, tier_duel_forfeit, tier_ready_slot, tier_duel_vote)
+         tier_monster_kill, tier_timer_damage, tier_duel_forfeit, tier_ready_slot, tier_duel_vote, tier_typed_limits)
 
 
 def run_tier(tier, args):
@@ -2789,7 +2829,7 @@ def main():
     ap.add_argument("--stock-gamerules", default="2,3",
                     help="Rogue's stock gamerules values tier 4 also boots (Tag, DeathBall)")
     ap.add_argument("--boot-seconds", type=float, default=20, help="tier 4 run time per gametype")
-    ap.add_argument("--only", choices=["save_diff", "load_stock", "dm_smoke", "gametype_boot", "match_flow", "duel", "teams", "warmup", "duel_rotation", "human_duel", "human_teams", "human_vote", "maps", "human_settings", "human_teamlock", "human_join", "human_readyvote", "human_shuffle", "entities", "startup_ruleset", "admin_commands", "human_timeout", "human_admin", "human_loc", "early_commands", "fuzz", "downstream", "monster_kill", "timer_damage", "duel_forfeit", "ready_slot", "duel_vote"])
+    ap.add_argument("--only", choices=["save_diff", "load_stock", "dm_smoke", "gametype_boot", "match_flow", "duel", "teams", "warmup", "duel_rotation", "human_duel", "human_teams", "human_vote", "maps", "human_settings", "human_teamlock", "human_join", "human_readyvote", "human_shuffle", "entities", "startup_ruleset", "admin_commands", "human_timeout", "human_admin", "human_loc", "early_commands", "fuzz", "downstream", "monster_kill", "timer_damage", "duel_forfeit", "ready_slot", "duel_vote", "typed_limits"])
     args = ap.parse_args()
     if args.command == "test" and not args.candidate:
         ap.error("test needs --candidate")

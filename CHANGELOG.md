@@ -20,6 +20,9 @@ change, and every such change is listed here.
   again at once. It now goes with the player, and counts for one match.
 - **Fixed:** in Duel, people who only watched could call votes, and counted
   as voters. Now the duellists and the queue do.
+- **Fixed:** `set timelimit` and `set fraglimit` typed during a live match
+  now change it at once, as a vote does; they showed on the HUD but the
+  match kept the old limits. `sv ruleset` does the same with its limits.
 
 ## 0.1.0 (2026-11-13): the first public release
 
