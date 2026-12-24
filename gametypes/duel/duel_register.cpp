@@ -5,6 +5,7 @@
 
 #include "core/join_hooks.h"
 #include "core/match_hooks.h"
+#include "core/match_record.h"
 #include "core/player_name.h"
 #include "gametypes/duel/duel_board.h"
 #include "gametypes/duel/duel_queue.h"
@@ -27,6 +28,18 @@ gtime_t play_since;
 bool was_in_play = false;
 std::string winner;
 gtime_t last_time;
+// The match flow's two duellists, noted as the match goes live and kept
+// through the intermission. While it's in play nobody takes a leaver's place:
+// leaving is a forfeit.
+struct Duellist
+{
+	std::string key;
+	std::string name;
+	int score = 0;
+	bool bot = false;
+	bool left = false; // while the match was in play
+};
+std::vector<Duellist> duellists;
 
 edict_t *Slot(int i)
 {
@@ -97,6 +110,63 @@ bool IsPlaying(const edict_t *ent)
 	return !ent->client->resp.spectator;
 }
 
+// Follows the match's two duellists: before anything that may take one out of
+// the queue or out of play, so a leaver is still noted as one of the two.
+void TrackMatch()
+{
+	if (!Core_Match_OwnsRules() || !Core_Match_InPlay())
+	{
+		if (!level.intermissiontime)
+			duellists.clear();
+		return;
+	}
+	if (duellists.empty())
+	{
+		for (const std::string &key : queue.Players())
+			duellists.emplace_back().key = key;
+	}
+	for (Duellist &d : duellists)
+	{
+		if (d.left)
+			continue;
+		const edict_t *ent = Find(d.key);
+		if (!ent) // gone, and someone else has the slot (both in a timeout, when no frames run)
+		{
+			d.left = true;
+			continue;
+		}
+		d.name = Core_PlayerName(ent);
+		d.bot = (ent->svflags & SVF_BOT) != 0;
+		if (IsPresent(ent) && IsPlaying(ent))
+			d.score = ent->client->resp.score;
+		else
+			d.left = true;
+	}
+}
+
+// Whether a client should be in play: one of the match's two while it's under
+// way, else the front of the queue.
+bool ShouldPlay(const edict_t *ent)
+{
+	const std::string key = Key(ent);
+	if (duellists.empty() || !Core_Match_OwnsRules() || !Core_Match_InPlay())
+		return queue.IsPlayer(key);
+	return wants.count(key) &&
+	       std::any_of(duellists.begin(), duellists.end(), [&](const Duellist &d) { return d.key == key && !d.left; });
+}
+
+// A duellist who enters the server while their match is under way had left it.
+// TrackMatch sees that at the next frame, but none runs in a timeout: without
+// this, someone back before it ends would play on from a score of 0.
+void NoteReturn(const edict_t *ent)
+{
+	if (!Core_Match_OwnsRules() || !Core_Match_InPlay())
+		return;
+	for (Duellist &d : duellists)
+		if (d.key == Key(ent))
+			d.left = true;
+}
+
 // PutClientInServer re-reads the "spectator" userinfo key (via
 // ClientUserinfoChanged), so the queue's decision has to be written there or
 // the next spawn undoes it (core/join_hooks.h).
@@ -128,10 +198,11 @@ void SetPlaying(edict_t *ent, bool playing)
 // in as a spectator, rather than appearing in the arena for a frame.
 static void Duel_ClientBegin(edict_t *ent)
 {
+	NoteReturn(ent);
 	if (Core_Join_Plays(ent))
 		wants.insert(Key(ent));
 	Sync();
-	const bool playing = queue.IsPlayer(Key(ent));
+	const bool playing = ShouldPlay(ent);
 	SetSpectatorInfo(ent, !playing);
 	ent->client->pers.spectator = !playing;
 	ent->client->resp.spectator = !playing;
@@ -162,6 +233,7 @@ static bool JoinCommand(edict_t *ent, bool join)
 	}
 	else
 	{
+		TrackMatch();
 		wants.erase(key);
 		queue.Leave(key);
 		gi.LocBroadcast_Print(PRINT_HIGH, "{} leaves the duel queue.\n", ent->client->pers.netname);
@@ -202,12 +274,13 @@ void Duel_Install(dm_game_rt &hooks)
 void Duel_Frame()
 {
 	if (level.time < last_time) // a new level
-		winner.clear(), was_in_play = false;
+		winner.clear(), was_in_play = false, duellists.clear();
 	last_time = level.time;
 	const bool in_play = Core_Match_InPlay();
 	if (in_play && !was_in_play)
 		play_since = level.time;
 	was_in_play = in_play;
+	TrackMatch();
 	Sync();
 	if (level.intermissiontime)
 		return;
@@ -216,7 +289,7 @@ void Duel_Frame()
 		edict_t *ent = Slot((int)i);
 		if (!IsPresent(ent))
 			continue;
-		const bool should = queue.IsPlayer(Key(ent));
+		const bool should = ShouldPlay(ent);
 		if (IsPlaying(ent) != should)
 			SetPlaying(ent, should);
 	}
@@ -236,17 +309,31 @@ const char *Duel_MatchOver()
 
 void Duel_MatchEnded()
 {
-	const std::vector<std::string> players = queue.Players();
-	if (players.size() < 2)
+	// With the match flow off, the front two as they stand.
+	if (duellists.empty())
+	{
+		for (const std::string &key : queue.Players())
+			duellists.emplace_back().key = key;
+	}
+	if (duellists.size() < 2)
 		return;
-	edict_t *a = Find(players[0]), *b = Find(players[1]);
-	if (!a || !b)
+	for (Duellist &d : duellists)
+	{
+		const edict_t *ent = Find(d.key);
+		if (d.left || !ent)
+			continue;
+		d.name = Core_PlayerName(ent);
+		d.score = ent->client->resp.score;
+	}
+	const Duellist &a = duellists[0], &b = duellists[1];
+	const int lost = Duel_Loser(a.score, a.left, b.score, b.left);
+	if (lost < 0)
 		return;
-	// The lower score loses; on a tie the challenger (second in line) does,
-	// so the champion keeps the spot.
-	const bool first_lost = a->client->resp.score < b->client->resp.score;
-	queue.Rotate(first_lost ? players[0] : players[1]);
-	winner = first_lost ? players[1] : players[0];
+	const Duellist &loser = duellists[lost];
+	queue.Rotate(loser.key);
+	winner = duellists[1 - lost].key;
+	if (loser.left)
+		gi.Com_PrintFmt("Duel: {} forfeits\n", loser.name);
 	// The intermission's board went out before this; at intermission stock
 	// resends it only when menutime is set (as a client leaving does).
 	for (uint32_t i = 0; i < game.maxclients; ++i)
@@ -255,8 +342,25 @@ void Duel_MatchEnded()
 		if (IsPresent(ent) && ent->client->showscores)
 			ent->client->menutime = level.time;
 	}
-	gi.Com_PrintFmt("Duel: {} {} - {} {}; next: {}\n", Core_PlayerName(a).c_str(), a->client->resp.score,
-	                b->client->resp.score, Core_PlayerName(b).c_str(), Core_PlayerName(first_lost ? a : b).c_str());
+	gi.Com_PrintFmt("Duel: {} {} - {} {}; next: {}\n", a.name, a.score, b.score, b.name, loser.name);
+}
+
+// A duellist who left is in the record with the score they left at: gone from
+// the server, or watching (listed so already, their score cleared).
+void Duel_Record(MatchRecord &record)
+{
+	for (const Duellist &d : duellists)
+	{
+		if (!d.left)
+			continue;
+		const edict_t *ent = Find(d.key);
+		const int slot = ent && IsPresent(ent) ? (int)(ent - g_edicts) - 1 : -1;
+		auto it = std::find_if(record.players.begin(), record.players.end(),
+		                       [&](const MatchRecordPlayer &p) { return slot >= 0 && p.slot == slot; });
+		if (it == record.players.end())
+			it = record.players.insert(it, MatchRecordPlayer{});
+		*it = {d.name, d.score, false, d.bot, "", slot, true};
+	}
 }
 
 namespace
@@ -296,8 +400,16 @@ bool Duel_Scoreboard(const edict_t *viewer, size_t budget, std::string &layout)
 		if (const edict_t *w = winner.empty() ? nullptr : Find(winner); w && IsPresent(w))
 			in.winner = (int)(w - g_edicts) - 1;
 	}
+	// At intermission the match's own two: the queue has rotated by then.
+	std::vector<std::string> two = queue.Players();
+	if (level.intermissiontime && !duellists.empty())
+	{
+		two.clear();
+		for (const Duellist &d : duellists)
+			two.push_back(d.key);
+	}
 	std::unordered_set<std::string> listed;
-	for (const std::string &key : queue.Players())
+	for (const std::string &key : two)
 	{
 		const edict_t *ent = Find(key);
 		if (!ent || !IsPresent(ent))
@@ -306,6 +418,9 @@ bool Duel_Scoreboard(const edict_t *viewer, size_t budget, std::string &layout)
 		DuelBoardDuellist d;
 		d.slot = (int)(ent - g_edicts) - 1;
 		d.score = ent->client->resp.score;
+		for (const Duellist &left : duellists)
+			if (left.left && left.key == key) // spectating now, their score cleared
+				d.score = left.score;
 		d.ping = ent->client->ping;
 		d.minutes = (int)(level.time - ent->client->resp.entertime).minutes();
 		d.ready = Core_Match_IsReady(ent);

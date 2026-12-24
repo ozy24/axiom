@@ -370,8 +370,11 @@ void WriteMatchRecord()
 		                     !G_TeamplayEnabled() ? ""
 		                     : team == CTF_TEAM1  ? "red"
 		                     : team == CTF_TEAM2  ? "blue"
-		                                          : ""});
+		                                          : "",
+		                     (int)i});
 	}
+	if (const GametypeDef *gt = Core_Gametype_Active(); gt && gt->record)
+		gt->record(r);
 	if (G_TeamplayEnabled())
 	{
 		const std::array<int, 2> scores = ctf->integer ? G_TeamCaptures() : G_TeamFrags();

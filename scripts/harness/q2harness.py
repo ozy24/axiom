@@ -2489,12 +2489,94 @@ def tier_timer_damage(args, results):
     results.append((label, not detail, detail or [f"{len(deaths)} deaths to the splashes once live"]))
 
 
+def tier_duel_forfeit(args, results):
+    """Leaving a live Duel is a forfeit with someone waiting too: three
+    simulated players, Alice and Bob duelling, and Alice leaves - by
+    `spectate`, by dropping early in the level (when the queue still keeps
+    an absent player's place), by dropping later, and by dropping in a
+    timeout, when a newcomer takes her slot before play resumes, or when she
+    is back herself before it does. The match ends as a forfeit, Carol never takes Alice's place in it, Bob wins and stays at the
+    front of the queue, and the match record says who forfeited. (Without the
+    fix Carol took over and the match played on.) Q2RED only."""
+    cases = {"spectate": (24, "cmd spectate"), "early-drop": (20, "disconnect"), "late-drop": (48, "disconnect"),
+             "timeout-drop": (22, "disconnect"), "timeout-return": (22, "disconnect")}
+    for how, (when, action) in cases.items():
+        label = f"33 duel-forfeit {how}"
+        rig, why = scenario_rig(args, f"t33-{how}")
+        if not rig:
+            results.append((label, True, [f"skipped: {why}"]))
+            continue
+        rulesets = rig.dir / "baseq2" / "rulesets"
+        rulesets.mkdir(parents=True, exist_ok=True)
+        (rulesets / "duel.cfg").write_text("set match_ready 0\nset match_countdown 3\nset timelimit 5\nset fraglimit 0\n"
+                                           "set match_timeout_resume 3\n")
+        startup = scenario_startup(rig, ["+set", "g_auto_join", "1", "+set", "g_ruleset", "duel",
+                                         "+set", "g_matchlog_dir", "matches", "+map", "q2dm1"])
+        names = ["Alice", "Bob", "Carol"]
+        ended = when
+        extra = ""
+        if how.startswith("timeout-"):
+            ended = when + 14
+            extra = f"at {when - 2} 1 cmd time-out\nat {when + 10} 1 cmd time-in\n"
+        if how == "timeout-drop":
+            names.append("Dave")
+            extra += f"client 3 name=Dave social=sim-dave join={when + 3} puppet\n"
+        elif how == "timeout-return":
+            extra += f"at {when + 3} 0 rejoin\n"
+        script = f"""seconds {ended + 8}
+client 0 name=Alice social=sim-alice puppet
+client 1 name=Bob social=sim-bob join=1 puppet
+client 2 name=Carol social=sim-carol join=2 puppet
+at {when} 0 {action}
+at {ended + 4} 1 cmd queue
+{extra}"""
+        log = rig.run(startup, scenario_steps(rig, script), timeout=args.boot_timeout + 120)
+        tap = read_jsonl(rig.dir / "tap.jsonl")
+        detail = []
+        humans = {r["name"]: r["slot"] for r in tap if r.get("type") == "connect" and not r.get("bot")}
+        live = log.partition("Match: countdown -> live")[2]
+        if set(humans) != set(names) or not live:
+            results.append((label, False, [f"humans connected: {sorted(humans)}, live: {bool(live)}"]
+                            + error_lines(log, rig)[:20]))
+            continue
+        if how == "timeout-drop" and humans["Dave"] != humans["Alice"]:
+            detail.append(f"Dave didn't take Alice's slot ({humans}), so nothing was tested")
+        if "Match: ended (forfeit)" not in live:
+            detail.append("the match didn't end as a forfeit")
+        if "steps up to duel" in live:
+            detail.append("the queued player took the leaver's place in the match")
+        if "Duel: Alice forfeits" not in live or not re.search(r"Duel: .+ -?\d+ - -?\d+ .+; next: Alice", live):
+            detail.append(f"result lines {re.findall('Duel: .*', live)}, expected Alice's forfeit")
+        rows = [r["args"] for r in tap if r.get("type") == "locprint" and r["to"] == humans["Bob"]
+                and r["base"] == "{}. {} ({})\n"]
+        want = [f"##P{humans[n]}" for n in ("Bob", "Carol")]
+        if [r[1] for r in rows][:2] != want:
+            detail.append(f"`queue` after it: {rows}, expected Bob then Carol {want}")
+        records = sorted(rig.dir.rglob("matches/*.json"))
+        rec = json.loads(records[0].read_text()) if len(records) == 1 else {}
+        players = {p["name"]: (p["playing"], p.get("forfeited", False)) for p in rec.get("players", [])}
+        want = {n: (n == "Bob", n == "Alice") for n in names}
+        if rec.get("reason") != "forfeit" or rec.get("winner") != "Bob" or \
+                len(rec.get("players", [])) != len(names) or players != want:
+            detail.append(f"record: {rec.get('reason')}, winner {rec.get('winner')}, players {players}")
+        # Bob's board: the winner's mark, and Alice's block if she's still here; never Carol's.
+        boards = [r["text"] for r in tap if r.get("type") == "layout" and r["to"] == humans["Bob"]
+                  and "m_eou_press_button" in r["text"]]
+        if not boards or "string2 WINNER" not in boards[-1] or \
+                boards[-1].count(" client ") != (2 if how in ("spectate", "timeout-return") else 1):
+            detail.append(f"Bob's intermission board: {boards[-1] if boards else None}")
+        if rig.returncode != 0:
+            detail.append(f"server exited with code {rig.returncode}")
+        detail += error_lines(log, rig)[:20]
+        results.append((label, not detail, detail))
+
+
 TIERS = (tier_save_diff, tier_load_stock, tier_dm_smoke, tier_gametype_boot, tier_match_flow, tier_duel,
          tier_teams, tier_warmup, tier_duel_rotation, tier_human_duel, tier_human_teams,
          tier_human_vote, tier_maps, tier_human_settings, tier_human_teamlock,
          tier_human_join, tier_human_readyvote, tier_human_shuffle, tier_entities, tier_startup_ruleset,
          tier_admin_commands, tier_human_timeout, tier_human_admin, tier_human_loc, tier_early_commands, tier_fuzz, tier_downstream,
-         tier_monster_kill, tier_timer_damage)
+         tier_monster_kill, tier_timer_damage, tier_duel_forfeit)
 
 
 def run_tier(tier, args):
@@ -2600,7 +2682,7 @@ def main():
     ap.add_argument("--stock-gamerules", default="2,3",
                     help="Rogue's stock gamerules values tier 4 also boots (Tag, DeathBall)")
     ap.add_argument("--boot-seconds", type=float, default=20, help="tier 4 run time per gametype")
-    ap.add_argument("--only", choices=["save_diff", "load_stock", "dm_smoke", "gametype_boot", "match_flow", "duel", "teams", "warmup", "duel_rotation", "human_duel", "human_teams", "human_vote", "maps", "human_settings", "human_teamlock", "human_join", "human_readyvote", "human_shuffle", "entities", "startup_ruleset", "admin_commands", "human_timeout", "human_admin", "human_loc", "early_commands", "fuzz", "downstream", "monster_kill", "timer_damage"])
+    ap.add_argument("--only", choices=["save_diff", "load_stock", "dm_smoke", "gametype_boot", "match_flow", "duel", "teams", "warmup", "duel_rotation", "human_duel", "human_teams", "human_vote", "maps", "human_settings", "human_teamlock", "human_join", "human_readyvote", "human_shuffle", "entities", "startup_ruleset", "admin_commands", "human_timeout", "human_admin", "human_loc", "early_commands", "fuzz", "downstream", "monster_kill", "timer_damage", "duel_forfeit"])
     args = ap.parse_args()
     if args.command == "test" and not args.candidate:
         ap.error("test needs --candidate")

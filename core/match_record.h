@@ -15,7 +15,9 @@ struct MatchRecordPlayer
 	int score = 0;
 	bool playing = true; // false: spectator or queued
 	bool bot = false;
-	std::string team; // team modes: "red" or "blue"; empty otherwise
+	std::string team;       // team modes: "red" or "blue"; empty otherwise
+	int slot = -1;          // the client's; not written
+	bool forfeited = false; // Duel: left the match while it was live
 };
 
 struct MatchRecordTeam

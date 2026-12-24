@@ -12,6 +12,9 @@ change, and every such change is listed here.
   (rdm5's underwater sparks) crashed the server when it hurt a player.
 - **Fixed:** CTF's runes vanished as the match went live. A fresh set is
   now placed then (in any mode with `g_allow_techs 1`).
+- **Fixed:** leaving a live Duel is a forfeit with players waiting too; the
+  next in the queue used to take the leaver's place and the match went on.
+  The match record lists who forfeited (`"forfeited": true`), gone or not.
 
 ## 0.1.0 (2026-11-13): the first public release
 

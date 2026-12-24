@@ -15,6 +15,7 @@
 
 struct dm_game_rt;
 struct edict_t;
+struct MatchRecord;
 
 struct GametypeDef
 {
@@ -35,6 +36,9 @@ struct GametypeDef
 	// at most `budget` bytes, to `layout`. Stock's frag limit, clock and
 	// intermission line follow it.
 	bool (*scoreboard)(const edict_t *viewer, size_t budget, std::string &layout);
+	// The match record before it's written, with every client in it: what only
+	// the gametype knows (Duel: who forfeited, gone or not).
+	void (*record)(MatchRecord &record) = nullptr;
 };
 
 // The generated registry (build/generated/gametype_registry.cpp).

@@ -264,6 +264,10 @@ to docs alone (`*.md`, `docs/`) skips both game-test jobs.
 - **Tier 32 timer-damage:** FFA bots on q2dm1 with always-on timers that set
   off hurting sparks where its weapons and armour lie (as rdm5's): once the
   match is live the sparks still kill and the server survives (Q2RED only).
+- **Tier 33 duel-forfeit:** Duel with three simulated players: Alice leaves
+  the live match by `spectate`, by dropping early in the level, later,
+  and in a timeout (a newcomer in her slot, or Alice back before it ends). Each is a forfeit: Carol never takes her place, Bob wins
+  and stays first in the queue, the record says who forfeited (Q2RED only).
 - **Tier 8 teams:** `tdm` on q2dm1 and `ctf` on q2ctf1 with four bots and the
   match flow: warmup → live → timelimit, and a match record with both teams
   and every playing client on one; CTF has its four runes once live.
