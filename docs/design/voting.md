@@ -63,7 +63,8 @@ play on top of one: an admin's `rulesets/<gametype>_<name>.cfg` listed in `g_rul
   (MMREX also reloads for its powerups and techs votes, for the same
   item-spawn reason; its restart resets the match in place.)
 - Each player calls at most `g_vote_limit` votes per map, and after one of
-  theirs fails waits `g_vote_cooldown` seconds before calling another.
+  theirs fails waits `g_vote_cooldown` seconds before calling another. Both
+  are kept by social ID, so reconnecting doesn't clear them.
 
 ## Settings
 

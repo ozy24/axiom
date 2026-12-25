@@ -26,6 +26,9 @@ change, and every such change is listed here.
 - **Fixed:** `spectate` was refused ("Server spectator limit is full") once
   a few others were watching. `maxspectators` no longer refuses it in the
   mod's gametypes, where everyone arrives watching.
+- **Fixed:** reconnecting no longer clears a player's vote limits
+  (`g_vote_limit`, `g_vote_cooldown`), and a failed vote's wait no longer
+  lands on whoever took its caller's place.
 
 ## 0.1.0 (2026-11-13): the first public release
 

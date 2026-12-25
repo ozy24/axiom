@@ -1,6 +1,6 @@
 # Status
 
-_Updated at the end of every session. Last update: 2026-11-08 (release preparation: admin, downstream API, hardening, docs)._
+_Updated at the end of every session. Last update: 2026-12-24 (fixes from a bug hunt)._
 
 ## Current phase: preparing the first public release
 
@@ -487,6 +487,14 @@ default doesn't apply until the server restarts).
 - Learned: `#` starts a comment in a sim-client script, so `##P` tokens
   can't be sent from one; the sim client sends one reliable command at a
   time, so a burst of commands delays its own spawn.
+
+## Bug hunt fixes (2026-12-24)
+- Eight bugs found by reading and simulated players, each its own PR with a
+  harness test (tiers 32-38, and tier 8 for CTF's runes): CHANGELOG.md,
+  Unreleased, lists them. Known id bug 4 (tier 31) went in just before.
+- Open, Chris's call: a cancelled countdown unlocks locked teams. The
+  design says the match back in warmup unlocks them (decision 0016), so it
+  was left alone.
 
 ## Known issues
 - Q2RED's console decodes `##P` name tokens off by one while a dropped

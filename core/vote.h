@@ -217,20 +217,19 @@ class Vote
 
 	// `callvote`: checks it and opens it with the caller's yes. `live`: a match
 	// is being played (votes then need midgame); `voters`: who counts now.
+	// `who`: the caller's key, which outlives their connection
+	// (core/player_name.h); their calls and cooldown go by it, so
+	// reconnecting doesn't clear them. None: the slot's.
 	VoteError Call(int caller, VoteProposal proposal, const VoteChoices &choices, bool live,
-	               const std::vector<int> &voters, int64_t now_ms);
+	               const std::vector<int> &voters, int64_t now_ms, const std::string &who = {});
 
 	// `vote yes|no`: a voter's answer; they may change it.
 	VoteError Cast(int id, bool yes, const std::vector<int> &voters);
 
-	// A client left: their answer, calls and cooldown go, so the slot's next
-	// client starts fresh.
-	void Forget(int id)
-	{
-		answers_.erase(id);
-		calls_.erase(id);
-		failed_at_ms_.erase(id);
-	}
+	// A client left: their answer goes, and what was kept by slot, so the
+	// slot's next client starts fresh. A caller known by key keeps their
+	// calls and cooldown for the map, here or not.
+	void Forget(int id);
 
 	// Every frame: recounts against who counts now (leavers drop out), then
 	// passes, fails, times out, or runs.
@@ -288,10 +287,10 @@ class Vote
 	VoteConfig config_;
 	State state_ = State::Idle;
 	VoteProposal proposal_;
-	int caller_ = -1;
+	std::string caller_; // the open vote's caller, by key; empty: the server, or gone with their slot
 	int64_t since_ms_ = 0;
 	std::map<int, bool> answers_;
 	VoteTally tally_;
-	std::map<int, int> calls_;            // per player, this map
-	std::map<int, int64_t> failed_at_ms_; // per player: when their last vote failed
+	std::map<std::string, int> calls_;            // per player (key), this map
+	std::map<std::string, int64_t> failed_at_ms_; // per player (key): when their last vote failed
 };
