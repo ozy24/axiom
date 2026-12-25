@@ -2718,12 +2718,44 @@ client 2 name=Carol social=sim-carol puppet
     results.append((label, not detail, detail))
 
 
+def tier_spectate_limit(args, results):
+    """A player may stop playing however many are watching: five simulated
+    players arrive in FFA spectating (g_auto_join 0), Dave joins and types
+    `spectate` with four others watching, and is out of play. (Without the
+    fix stock's maxspectators, 4, refused him.) Q2RED only."""
+    label = "37 spectate-limit"
+    rig, why = scenario_rig(args, "t37-spectate")
+    if not rig:
+        results.append((label, True, [f"skipped: {why}"]))
+        return
+    startup = scenario_startup(rig, ["+set", "g_ruleset", "ffa", "+map", "q2dm1"])
+    script = "seconds 20\n" + "".join(f"client {i} name={n} social=sim-{n.lower()} puppet\n"
+                                     for i, n in enumerate(("Alice", "Bob", "Carol", "Dave", "Eve"))) + """at 7 3 cmd join
+at 13 3 cmd spectate
+"""
+    log = rig.run(startup, scenario_steps(rig, script, [("sleep", 10), ("cmd", "sv match"), ("sleep", 6), ("cmd", "sv match")]),
+                  timeout=args.boot_timeout + 80)
+    tap = read_jsonl(rig.dir / "tap.jsonl")
+    detail = []
+    dumps = sv_match_dumps(log)
+    others = {"Alice": False, "Bob": False, "Carol": False, "Eve": False}
+    if dumps != [{**others, "Dave": True}, {**others, "Dave": False}]:
+        detail.append(f"playing {dumps}, expected Dave alone, then nobody")
+    refused = [r for r in tap if r.get("type") == "locprint" and "spectator limit" in r["base"]]
+    if refused:
+        detail.append(f"told: {refused[0]['base']!r}")
+    if rig.returncode != 0:
+        detail.append(f"server exited with code {rig.returncode}")
+    detail += error_lines(log, rig)[:20]
+    results.append((label, not detail, detail))
+
+
 TIERS = (tier_save_diff, tier_load_stock, tier_dm_smoke, tier_gametype_boot, tier_match_flow, tier_duel,
          tier_teams, tier_warmup, tier_duel_rotation, tier_human_duel, tier_human_teams,
          tier_human_vote, tier_maps, tier_human_settings, tier_human_teamlock,
          tier_human_join, tier_human_readyvote, tier_human_shuffle, tier_entities, tier_startup_ruleset,
          tier_admin_commands, tier_human_timeout, tier_human_admin, tier_human_loc, tier_early_commands, tier_fuzz, tier_downstream,
-         tier_monster_kill, tier_timer_damage, tier_duel_forfeit, tier_ready_slot, tier_duel_vote, tier_typed_limits)
+         tier_monster_kill, tier_timer_damage, tier_duel_forfeit, tier_ready_slot, tier_duel_vote, tier_typed_limits, tier_spectate_limit)
 
 
 def run_tier(tier, args):
@@ -2829,7 +2861,7 @@ def main():
     ap.add_argument("--stock-gamerules", default="2,3",
                     help="Rogue's stock gamerules values tier 4 also boots (Tag, DeathBall)")
     ap.add_argument("--boot-seconds", type=float, default=20, help="tier 4 run time per gametype")
-    ap.add_argument("--only", choices=["save_diff", "load_stock", "dm_smoke", "gametype_boot", "match_flow", "duel", "teams", "warmup", "duel_rotation", "human_duel", "human_teams", "human_vote", "maps", "human_settings", "human_teamlock", "human_join", "human_readyvote", "human_shuffle", "entities", "startup_ruleset", "admin_commands", "human_timeout", "human_admin", "human_loc", "early_commands", "fuzz", "downstream", "monster_kill", "timer_damage", "duel_forfeit", "ready_slot", "duel_vote", "typed_limits"])
+    ap.add_argument("--only", choices=["save_diff", "load_stock", "dm_smoke", "gametype_boot", "match_flow", "duel", "teams", "warmup", "duel_rotation", "human_duel", "human_teams", "human_vote", "maps", "human_settings", "human_teamlock", "human_join", "human_readyvote", "human_shuffle", "entities", "startup_ruleset", "admin_commands", "human_timeout", "human_admin", "human_loc", "early_commands", "fuzz", "downstream", "monster_kill", "timer_damage", "duel_forfeit", "ready_slot", "duel_vote", "typed_limits", "spectate_limit"])
     args = ap.parse_args()
     if args.command == "test" and not args.candidate:
         ap.error("test needs --candidate")

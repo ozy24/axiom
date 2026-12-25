@@ -7,6 +7,7 @@
 #include "core/eyecam_hooks.h" // [mod]
 #include "core/vote_hooks.h" // [mod]
 #include "core/join_hooks.h" // [mod]
+#include "core/gametype.h" // [mod]
 #include "core/scoreboard_hooks.h" // [mod]
 #include "core/warmup_hooks.h" // [mod]
 #include "core/frag_message_hooks.h" // [mod]
@@ -1683,7 +1684,7 @@ void spectator_respawn(edict_t *ent)
 			if (g_edicts[i].inuse && g_edicts[i].client->pers.spectator)
 				numspec++;
 
-		if (numspec >= (uint32_t) maxspectators->integer)
+		if (!Core_Gametype_Active() && numspec >= (uint32_t) maxspectators->integer) // [mod] our gametypes: everyone arrives spectating, so no limit
 		{
 			gi.LocClient_Print(ent, PRINT_HIGH, "Server spectator limit is full.");
 			ent->client->pers.spectator = false;

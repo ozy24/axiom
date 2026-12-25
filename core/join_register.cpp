@@ -136,7 +136,7 @@ void Core_Join_SetSpectator(edict_t *ent, bool spectator)
 	Core_Join_SetSpectatorInfo(ent, spectator);
 	ent->client->pers.spectator = spectator;
 	spectator_respawn(ent);
-	// It may refuse (a password, the spectator limit): the key follows.
+	// It may refuse (a password): the key follows.
 	if (ent->client->pers.spectator != spectator)
 		Core_Join_SetSpectatorInfo(ent, ent->client->pers.spectator);
 }
@@ -381,7 +381,7 @@ bool Core_Join_ServerCommand(const char *cmd)
 		Core_Join_Run(ent, false);
 		if (Core_Match_Playing(ent))
 		{
-			gi.Com_PrintFmt("{} couldn't be moved to spectate (the spectator limit?).\n", name.c_str());
+			gi.Com_PrintFmt("{} couldn't be moved to spectate (spectator_password?).\n", name.c_str());
 			return true;
 		}
 		gi.LocCenter_Print(ent, "The server moved you to spectate.\nTab opens the menu.");

@@ -64,7 +64,7 @@ void Core_Inactivity_Think(edict_t *ent, const usercmd_t *ucmd)
 		const std::string name = Core_PlayerName(ent);
 		Core_Join_Run(ent, false); // as their own `spectate`
 		if (Core_Match_Playing(ent))
-			break; // refused (the spectator limit): left playing, tried again later
+			break; // refused (spectator_password): left playing, tried again later
 		gi.LocCenter_Print(ent, "You've been moved to spectate for inactivity.");
 		gi.LocBroadcast_Print(PRINT_HIGH, "{} was moved to spectate for inactivity.\n", ent->client->pers.netname);
 		gi.Com_PrintFmt("Inactivity: {} moved to spectate\n", name.c_str());

@@ -23,6 +23,9 @@ change, and every such change is listed here.
 - **Fixed:** `set timelimit` and `set fraglimit` typed during a live match
   now change it at once, as a vote does; they showed on the HUD but the
   match kept the old limits. `sv ruleset` does the same with its limits.
+- **Fixed:** `spectate` was refused ("Server spectator limit is full") once
+  a few others were watching. `maxspectators` no longer refuses it in the
+  mod's gametypes, where everyone arrives watching.
 
 ## 0.1.0 (2026-11-13): the first public release
 
