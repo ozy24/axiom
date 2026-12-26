@@ -2,6 +2,7 @@
 // Licensed under the GNU General Public License 2.0.
 #include "../g_local.h"
 #include "../m_player.h"
+#include "core/join_hooks.h" // [mod]
 #include "core/match_hooks.h" // [mod]
 #include "core/menu_hooks.h" // [mod]
 #include "core/scoreboard_hooks.h" // [mod]
@@ -3034,6 +3035,8 @@ void CTFObserver(edict_t *ent)
 {
 	if (!G_TeamplayEnabled() || g_teamplay_force_join->integer)
 		return;
+
+	Core_Join_LeaveTeam(ent); // [mod] a death, in a live match
 
 	// start as 'observer'
 	if (ent->movetype == MOVETYPE_NOCLIP)

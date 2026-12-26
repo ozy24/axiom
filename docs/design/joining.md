@@ -26,10 +26,16 @@ stock.
 | Command | FFA | TDM, CTF | Duel |
 |---|---|---|---|
 | `join` | into play | the smaller team you may join | into the queue |
-| `spectate` | out of play | off your team | out of the queue (out of a duel: a forfeit) |
+| `spectate` | out of play | off your team (in a live match, a death) | out of the queue (out of a duel: a forfeit) |
 
 The menu's Join the Match / Join Queue / Leave Queue / Spectate rows run
 the same code. `team red` / `team blue` still pick a team.
+
+Leaving a team in a match under way is a death, as `kill` and a change of
+team are: what the player carried drops, and nobody is back at full health
+without dying (`Core_Join_LeaveTeam`, from `CTFObserver`, so also for
+`observer`, a teamkick, `sv spectate` and the inactivity move; harness tier
+39). As with `kill` in TDM, the team loses no point.
 
 Watching has no limit of its own: stock's `maxspectators` (4 unless set)
 doesn't stop anyone arriving (only a client that connects with its own
