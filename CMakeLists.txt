@@ -157,7 +157,9 @@ add_library(game_x64 SHARED ${GAME_SOURCES}
     "${CMAKE_CURRENT_SOURCE_DIR}/core/map_textures.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/core/map_textures_register.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/core/connect_slot.cpp"
-    "${CMAKE_CURRENT_SOURCE_DIR}/core/connect_slot_register.cpp")
+    "${CMAKE_CURRENT_SOURCE_DIR}/core/connect_slot_register.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/core/host_downloads.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/core/host_downloads_register.cpp")
 
 set_target_properties(game_x64 PROPERTIES
     # id's project uses C++17 (game.vcxproj LanguageStandard stdcpp17).
@@ -191,12 +193,15 @@ if(MSVC)
     if(CMAKE_GENERATOR MATCHES "Visual Studio")
         target_compile_options(game_x64 PRIVATE /MP)
     endif()
+    target_sources(game_x64 PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}/platform/windows/program_code_windows.cpp")
     # Static CRT, as game.vcxproj (MultiThreaded / MultiThreadedDebug).
     set_property(TARGET game_x64 game_jsoncpp PROPERTY
         MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 else()
     target_sources(game_x64 PRIVATE
-        "${CMAKE_CURRENT_SOURCE_DIR}/platform/posix/game_exports_posix.cpp")
+        "${CMAKE_CURRENT_SOURCE_DIR}/platform/posix/game_exports_posix.cpp"
+        "${CMAKE_CURRENT_SOURCE_DIR}/platform/posix/program_code_posix.cpp")
     set_target_properties(game_x64 PROPERTIES
         CXX_VISIBILITY_PRESET hidden
         VISIBILITY_INLINES_HIDDEN ON)
@@ -256,6 +261,7 @@ if(GAME_BUILD_TESTS)
         tests/test_loc.cpp
         tests/test_map_textures.cpp
         tests/test_connect_slot.cpp
+        tests/test_host_downloads.cpp
         tests/test_respawn.cpp
         tests/test_inactivity.cpp
         tests/test_fuzz.cpp
@@ -282,6 +288,7 @@ if(GAME_BUILD_TESTS)
         core/loc.cpp
         core/map_textures.cpp
         core/connect_slot.cpp
+        core/host_downloads.cpp
         tests/test_duel_queue.cpp
         tests/test_duel_board.cpp
         tests/test_eyecam.cpp

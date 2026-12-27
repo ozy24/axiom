@@ -8,6 +8,7 @@
 #include "core/entities_hooks.h" // [mod]
 #include "core/loc_hooks.h" // [mod]
 #include "core/map_textures_hooks.h" // [mod]
+#include "core/host_downloads_hooks.h" // [mod]
 #include "core/movement_hooks.h" // [mod]
 
 struct spawn_t
@@ -1292,6 +1293,7 @@ void SpawnEntities(const char *mapname, const char *entities, const char *spawnp
 	}
 	// ROGUE
 
+	Core_HostDownloads_LevelStart(); // [mod] larger pieces from a stock host
 	Core_MapTextures_LevelStart(); // [mod] a custom map's wall textures, for download
 
 	setup_shadow_lights();

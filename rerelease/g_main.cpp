@@ -8,6 +8,7 @@
 #include "core/match_hooks.h" // [mod]
 #include "core/maps_hooks.h" // [mod]
 #include "core/timeout_hooks.h" // [mod]
+#include "core/host_downloads_hooks.h" // [mod]
 
 CHECK_GCLIENT_INTEGRITY;
 CHECK_EDICT_INTEGRITY;
@@ -390,6 +391,7 @@ void InitGame()
 void ShutdownGame()
 {
 	gi.Com_Print("==== ShutdownGame ====\n");
+	Core_HostDownloads_Shutdown(); // [mod]
 
 	gi.FreeTags(TAG_LEVEL);
 	gi.FreeTags(TAG_GAME);
