@@ -29,7 +29,8 @@ void Core_ConnectSlot_Release(const char *userinfo, const char *social_id, edict
 		slot.connected = pers.connected && ent->client;
 		if (!slot.connected)
 			continue;
-		slot.begun = pers.spawned;
+		// Not pers.spawned: InitClientPersistant sets that at connect already.
+		slot.begun = ent->inuse;
 		slot.bot = (ent->svflags & SVF_BOT) != 0;
 		for (size_t k = 0; k < num_ignore; ++k)
 			slot.taken = slot.taken || ignore[k] == ent;

@@ -29,9 +29,9 @@ bool Safe(const std::string &name)
 {
 	if (name.empty() || name.front() == '/' || name.find("..") != std::string::npos || Path(name).size() >= kMaxPath)
 		return false;
-	return std::all_of(name.begin(), name.end(), [](char c) {
-		return c > ' ' && c < 0x7f && c != '\\' && c != ':' && c != '"' && c != '%' && c != '$' && c != ';';
-	});
+	return std::all_of(
+	    name.begin(), name.end(), [](char c)
+	    { return c > ' ' && c < 0x7f && c != '\\' && c != ':' && c != '"' && c != '%' && c != '$' && c != ';'; });
 }
 } // namespace
 
