@@ -173,6 +173,6 @@ void Core_LobbyGhosts_Frame()
 	if (now < next)
 		return;
 	next = now + kGhostSweepSeconds;
-	if (gi.cvar("g_remove_ghost_players", "0", CVAR_NOFLAGS)->integer)
+	if (gi.cvar("g_remove_ghost_players", "1", CVAR_NOFLAGS)->integer)
 		Look(image, now);
 }

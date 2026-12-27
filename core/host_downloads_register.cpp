@@ -41,7 +41,7 @@ void Set(int32_t piece)
 
 void Core_HostDownloads_LevelStart()
 {
-	const int32_t setting = gi.cvar("g_host_download_piece", "0", CVAR_NOFLAGS)->integer;
+	const int32_t setting = gi.cvar("g_host_download_piece", "16384", CVAR_NOFLAGS)->integer;
 	Set(game.maxclients > 1 ? Core_HostDownloads_Piece(setting) : kStockDownloadPiece);
 }
 

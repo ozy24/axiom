@@ -6,6 +6,13 @@ change, and every such change is listed here.
 
 ## Unreleased
 
+- **New, for games hosted from the stock Windows client** (docs/admin.md,
+  "Hosting from your own game"; decision 0031): custom maps download up to
+  16 times faster (`g_host_download_piece`), players who are gone stop
+  taking a place in the lobby (`g_remove_ghost_players`), and a custom map's
+  wall textures are offered for download (`g_offer_map_textures`).
+- **Fixed (stock bug):** a player whose `connect` got no answer and tried
+  again took up a second slot, and could fill the server alone.
 - **Fixed (stock bug):** with `ai_allow_dm_spawn 1`, a monster killing a
   player in a team game crashed the server. The victim's team now loses the point, as for a suicide.
 - **Fixed:** once a match went live, a map trap run by an always-on timer

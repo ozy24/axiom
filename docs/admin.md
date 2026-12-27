@@ -26,6 +26,20 @@ active"; the engine keeps the number and uses it when the lobby opens. On a game
 hosted from the menu, type both in the console (`maxclients 32`,
 `kexmultiplayer maxplayers 32`) before the map loads.
 
+**Hosting from your own game** (Windows, the retail client): the mod mends
+four faults of a stock host. Nothing needs setting.
+
+| Setting | Default | |
+|---|---|---|
+| `g_host_download_piece` | 16384 | Bytes of a custom file sent per round trip. Stock sends 1024, about 20 KB a second at best. If players drop while downloading, try 8192; 0 is stock's. Read as a map loads |
+| `g_remove_ghost_players` | 1 | Players whose game crashed or lost its line stop taking a place in the lobby, after 45 seconds at most |
+| `g_offer_map_textures` | 1 | A custom map's own wall textures are offered for download with it |
+
+And a player whose first `connect` got no answer no longer takes up two
+slots. The first two change or read the running game's memory (never its
+files), only in the version of the game they know; the console says so if
+yours is another. Q2RED does all this itself.
+
 The server's console prints the version as the game loads
 (`Axiom 0.1.0 (<build>)`), and `g_version` holds it.
 

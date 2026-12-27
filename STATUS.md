@@ -1,6 +1,14 @@
 # Status
 
-_Updated at the end of every session. Last update: 2026-12-24 (fixes from a bug hunt)._
+_Updated at the end of every session. Last update: 2026-12-27 (fixes for games hosted in the stock client)._
+
+## In progress: listen-host fixes (branch `feature/listen-host-fixes`)
+- All four written and seen working in the retail game with simulated
+  players (decision 0031 has the numbers). On by default.
+- Waiting for: one real player joining over the internet (speed through the
+  relay, textures on the walls of a custom map, not removed as a ghost).
+  Then the PR.
+- Next: the Cue II session reviews it for cue2's base/.
 
 ## Current phase: preparing the first public release
 
