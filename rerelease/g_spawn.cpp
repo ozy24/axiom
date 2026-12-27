@@ -7,6 +7,7 @@
 #include "core/miniscore_hooks.h" // [mod]
 #include "core/entities_hooks.h" // [mod]
 #include "core/loc_hooks.h" // [mod]
+#include "core/map_textures_hooks.h" // [mod]
 #include "core/movement_hooks.h" // [mod]
 
 struct spawn_t
@@ -1290,6 +1291,8 @@ void SpawnEntities(const char *mapname, const char *entities, const char *spawnp
 			DMGame.PostInitSetup();
 	}
 	// ROGUE
+
+	Core_MapTextures_LevelStart(); // [mod] a custom map's wall textures, for download
 
 	setup_shadow_lights();
 }

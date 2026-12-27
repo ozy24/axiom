@@ -153,7 +153,11 @@ add_library(game_x64 SHARED ${GAME_SOURCES}
     "${CMAKE_CURRENT_SOURCE_DIR}/core/admin.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/core/admin_register.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/core/loc.cpp"
-    "${CMAKE_CURRENT_SOURCE_DIR}/core/loc_register.cpp")
+    "${CMAKE_CURRENT_SOURCE_DIR}/core/loc_register.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/core/map_textures.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/core/map_textures_register.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/core/connect_slot.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/core/connect_slot_register.cpp")
 
 set_target_properties(game_x64 PROPERTIES
     # id's project uses C++17 (game.vcxproj LanguageStandard stdcpp17).
@@ -250,6 +254,8 @@ if(GAME_BUILD_TESTS)
         tests/test_timeout.cpp
         tests/test_admin.cpp
         tests/test_loc.cpp
+        tests/test_map_textures.cpp
+        tests/test_connect_slot.cpp
         tests/test_respawn.cpp
         tests/test_inactivity.cpp
         tests/test_fuzz.cpp
@@ -274,6 +280,8 @@ if(GAME_BUILD_TESTS)
         core/timeout.cpp
         core/admin.cpp
         core/loc.cpp
+        core/map_textures.cpp
+        core/connect_slot.cpp
         tests/test_duel_queue.cpp
         tests/test_duel_board.cpp
         tests/test_eyecam.cpp
