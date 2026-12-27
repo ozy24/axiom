@@ -15,6 +15,10 @@ players join with their normal client.
   in-game admin by password.
 - **Interface:** the Tab menu, column scoreboards, a HUD status line,
   location callouts.
+- **Hosting from your own game:** custom maps download up to 16 times
+  faster, and players who are gone free their place. For this the mod
+  changes the running game's memory, never its files; how, and how to
+  turn it off, is in [docs/admin.md](docs/admin.md).
 - **A base for other mods:** build your gametype on it without forking.
 
 | | |
