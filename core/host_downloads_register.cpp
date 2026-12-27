@@ -7,17 +7,16 @@
 
 namespace
 {
-int32_t current = kStockDownloadPiece;
-
 void Set(int32_t piece)
 {
-	if (piece == current)
-		return;
 	size_t size = 0;
 	uint8_t *image = Platform_ProgramImage(size);
 	if (!image)
 		return;
-	if (!Core_HostDownloads_Known(image, size, current))
+	const int32_t current = Core_HostDownloads_Current(image, size);
+	if (piece == current || (!current && piece == kStockDownloadPiece))
+		return;
+	if (!current)
 	{
 		gi.Com_Print("Downloads: not a game version this knows, left as it is\n");
 		return;
@@ -33,7 +32,6 @@ void Set(int32_t piece)
 	}
 	else
 	{
-		current = piece;
 		gi.Com_PrintFmt("Downloads: files go out in pieces of {} bytes\n", piece);
 	}
 }

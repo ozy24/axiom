@@ -198,6 +198,7 @@ if(MSVC)
     endif()
     target_sources(game_x64 PRIVATE
         "${CMAKE_CURRENT_SOURCE_DIR}/platform/windows/program_code_windows.cpp")
+    target_link_libraries(game_x64 PRIVATE shell32 ole32)
     # Static CRT, as game.vcxproj (MultiThreaded / MultiThreadedDebug).
     set_property(TARGET game_x64 game_jsoncpp PROPERTY
         MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")

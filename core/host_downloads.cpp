@@ -33,3 +33,13 @@ bool Core_HostDownloads_Known(const uint8_t *image, size_t size, int32_t piece)
 	return Matches(image, kDownloadPieceAt[0], kFirst, sizeof(kFirst), piece) &&
 	       Matches(image, kDownloadPieceAt[1], kNext, sizeof(kNext), piece);
 }
+
+int32_t Core_HostDownloads_Current(const uint8_t *image, size_t size)
+{
+	if (!Core_KnownProgram(image, size))
+		return 0;
+	const uint32_t piece = Core_Little32(image + kDownloadPieceAt[0]);
+	if (piece < static_cast<uint32_t>(kStockDownloadPiece) || piece > static_cast<uint32_t>(kMaxDownloadPiece))
+		return 0;
+	return Core_HostDownloads_Known(image, size, static_cast<int32_t>(piece)) ? static_cast<int32_t>(piece) : 0;
+}

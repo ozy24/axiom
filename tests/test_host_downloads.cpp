@@ -41,6 +41,7 @@ TEST_CASE("host downloads: only the exact program is touched")
 {
 	std::vector<uint8_t> image = Program();
 	REQUIRE(Core_HostDownloads_Known(image.data(), image.size(), 1024));
+	CHECK(Core_HostDownloads_Current(image.data(), image.size()) == 1024);
 	CHECK_FALSE(Core_HostDownloads_Known(image.data(), image.size() - 1, 1024));
 	CHECK_FALSE(Core_HostDownloads_Known(nullptr, 0, 1024));
 	CHECK_FALSE(Core_HostDownloads_Known(image.data(), image.size(), 8192));
@@ -60,5 +61,8 @@ TEST_CASE("host downloads: after the change it is known by the new size, so it c
 	for (size_t at : kDownloadPieceAt)
 		std::memcpy(&image[at], &piece, sizeof(piece));
 	CHECK(Core_HostDownloads_Known(image.data(), image.size(), 8192));
+	CHECK(Core_HostDownloads_Current(image.data(), image.size()) == 8192);
+	image[kDownloadPieceAt[1]] ^= 0x10; // the two differ: somebody else's work
+	CHECK(Core_HostDownloads_Current(image.data(), image.size()) == 0);
 	CHECK_FALSE(Core_HostDownloads_Known(image.data(), image.size(), 1024));
 }

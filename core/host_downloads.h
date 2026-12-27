@@ -20,5 +20,8 @@ int32_t Core_HostDownloads_Piece(int32_t setting);
 // build stamp, its size, and the code around each limit.
 bool Core_HostDownloads_Known(const uint8_t *image, size_t size, int32_t piece);
 
+// What both limits read now, or 0 if this is not the known build.
+int32_t Core_HostDownloads_Current(const uint8_t *image, size_t size);
+
 // Where the two limits lie in that build, from the start of the image.
 constexpr size_t kDownloadPieceAt[] = {0x39023f, 0x390671};

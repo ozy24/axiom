@@ -4,6 +4,7 @@
 #include "core/host_files.h"
 #include "core/map_textures.h"
 #include "core/map_textures_hooks.h"
+#include "platform/program_code.h"
 
 #include <filesystem>
 #include <fstream>
@@ -15,15 +16,21 @@ bool On(const char *name)
 	return gi.cvar(name, "1", CVAR_NOFLAGS)->integer != 0;
 }
 
-// The folders whose loose files a client can download from this host.
+// The folders whose loose files a client can download from this host, in the
+// order the engine looks: the mod's before baseq2, Saved Games before its own.
 std::vector<std::filesystem::path> GameFolders()
 {
 	const std::filesystem::path base = gi.cvar("basedir", "", CVAR_NOFLAGS)->string;
 	const char *game = gi.cvar("game", "", CVAR_NOFLAGS)->string;
+	const std::filesystem::path user = Platform_UserFolder();
 	std::vector<std::filesystem::path> folders;
-	if (*game)
-		folders.push_back(base / game);
-	folders.push_back(base / "baseq2");
+	for (const char *name : {game, "baseq2"})
+		if (*name)
+		{
+			if (!user.empty())
+				folders.push_back(user / name);
+			folders.push_back(base / name);
+		}
 	return folders;
 }
 

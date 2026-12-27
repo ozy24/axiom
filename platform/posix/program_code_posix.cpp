@@ -16,3 +16,8 @@ void *Platform_LoadedFunction(const char *, const char *)
 {
 	return nullptr;
 }
+
+std::filesystem::path Platform_UserFolder()
+{
+	return {};
+}

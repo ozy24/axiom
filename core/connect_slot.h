@@ -19,10 +19,16 @@ struct ConnectSlot
 	bool taken = false; // already chosen for another player on this connection
 	std::string social_id;
 	std::string name;
+	std::string address; // the "ip" the engine puts in their userinfo
 };
 
 // The slots that the player now connecting left behind: connected, never
-// entered the game, and the same ID and name. Somebody already playing is
-// never one, since a game may count that as leaving a match.
+// entered the game, and the same ID, name and address. Somebody already playing
+// is never one, since a game may count that as leaving a match.
+//
+// The address is what the engine itself goes by. One who crashed and is back on
+// a new connection has another: the engine still holds the old one then, and
+// would drop whoever has its slot when that times out. An address that says
+// nothing about the connection matches nobody.
 std::vector<size_t> Core_ConnectSlot_Abandoned(const std::vector<ConnectSlot> &slots, std::string_view social_id,
-                                               std::string_view name);
+                                               std::string_view name, std::string_view address);

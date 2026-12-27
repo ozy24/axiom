@@ -2,6 +2,10 @@
 #define NOMINMAX
 #include <windows.h>
 
+#include <knownfolders.h>
+#include <objbase.h>
+#include <shlobj.h>
+
 #include "platform/program_code.h"
 
 #include <cstring>
@@ -33,4 +37,14 @@ void *Platform_LoadedFunction(const char *library, const char *name)
 {
 	const HMODULE module = GetModuleHandleA(library);
 	return module ? reinterpret_cast<void *>(GetProcAddress(module, name)) : nullptr;
+}
+
+std::filesystem::path Platform_UserFolder()
+{
+	std::filesystem::path folder;
+	PWSTR saved_games = nullptr;
+	if (SUCCEEDED(SHGetKnownFolderPath(FOLDERID_SavedGames, 0, nullptr, &saved_games)))
+		folder = std::filesystem::path(saved_games) / "Nightdive Studios" / "Quake II";
+	CoTaskMemFree(saved_games);
+	return folder;
 }

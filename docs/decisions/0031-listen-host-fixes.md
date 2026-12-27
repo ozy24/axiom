@@ -25,6 +25,12 @@ either. The terms:
   member too. A removed player may come straight back.
 - On Linux there is no stock host, and Q2RED mends all four itself.
 
+**A slot is given back only to the same connection**, by the address the
+engine puts in the userinfo, as the engine itself decides it. Someone who
+crashed while joining and is back on a new connection gets another slot: the
+engine still holds the old one, and drops whoever is in its slot when it
+times out. Q2RED is left to its own fix.
+
 **On by default,** because the people who gain are the host's visitors, who
 can't change the host's settings.
 
@@ -37,7 +43,8 @@ within 20 seconds.
 **Not yet seen:** real players online (Party's relay, not UDP), and a retail
 client fetching the textures by itself.
 
-**Known limits:** the fixes run while a map is loaded. In co-op a returning
+**Known limits:** the fixes run while a map is loaded. Maps are looked for in
+the game's folder and in Saved Games; a folder set with `-userpath` is not. In co-op a returning
 player's slot is not given back: a loaded game marks it as in use.
 
 **Reopen if:** the game gets an update (the build check then switches the
