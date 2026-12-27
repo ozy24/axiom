@@ -159,7 +159,10 @@ add_library(game_x64 SHARED ${GAME_SOURCES}
     "${CMAKE_CURRENT_SOURCE_DIR}/core/connect_slot.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/core/connect_slot_register.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/core/host_downloads.cpp"
-    "${CMAKE_CURRENT_SOURCE_DIR}/core/host_downloads_register.cpp")
+    "${CMAKE_CURRENT_SOURCE_DIR}/core/host_downloads_register.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/core/known_program.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/core/lobby_ghosts.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/core/lobby_ghosts_register.cpp")
 
 set_target_properties(game_x64 PROPERTIES
     # id's project uses C++17 (game.vcxproj LanguageStandard stdcpp17).
@@ -262,6 +265,7 @@ if(GAME_BUILD_TESTS)
         tests/test_map_textures.cpp
         tests/test_connect_slot.cpp
         tests/test_host_downloads.cpp
+        tests/test_lobby_ghosts.cpp
         tests/test_respawn.cpp
         tests/test_inactivity.cpp
         tests/test_fuzz.cpp
@@ -289,6 +293,8 @@ if(GAME_BUILD_TESTS)
         core/map_textures.cpp
         core/connect_slot.cpp
         core/host_downloads.cpp
+        core/known_program.cpp
+        core/lobby_ghosts.cpp
         tests/test_duel_queue.cpp
         tests/test_duel_board.cpp
         tests/test_eyecam.cpp

@@ -11,3 +11,8 @@ bool Platform_WriteCode(uint8_t *, const void *, size_t)
 {
 	return false;
 }
+
+void *Platform_LoadedFunction(const char *, const char *)
+{
+	return nullptr;
+}

@@ -28,3 +28,9 @@ bool Platform_WriteCode(uint8_t *at, const void *data, size_t size)
 	FlushInstructionCache(GetCurrentProcess(), at, size);
 	return true;
 }
+
+void *Platform_LoadedFunction(const char *library, const char *name)
+{
+	const HMODULE module = GetModuleHandleA(library);
+	return module ? reinterpret_cast<void *>(GetProcAddress(module, name)) : nullptr;
+}

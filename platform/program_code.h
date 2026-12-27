@@ -1,5 +1,5 @@
-// The code of the program that loaded this module, for the one place that
-// changes it (core/host_downloads.h). Windows only: elsewhere there is none.
+// The program that loaded this module, for the fixes to a game hosted in the
+// stock client (docs/decisions/0031). Windows only: elsewhere there is none.
 #pragma once
 
 #include <cstddef>
@@ -10,3 +10,6 @@ uint8_t *Platform_ProgramImage(size_t &size);
 
 // Overwrites code in that image. False, with nothing changed, if refused.
 bool Platform_WriteCode(uint8_t *at, const void *data, size_t size);
+
+// A function of a library the program has already loaded, or null.
+void *Platform_LoadedFunction(const char *library, const char *name);
