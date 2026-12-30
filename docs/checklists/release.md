@@ -8,9 +8,9 @@ retail clients. What neither reaches is **the Windows DLL inside the game
 itself**: single player and listen servers never go through a dedicated
 server. Run it before each release. About 45 minutes.
 
-**Before the build:** merge the release's date into its CHANGELOG.md heading
-(the notes and the zip are made from it), and delete any older draft of the
-same version. Run every part on the build being released; a pass on an
+**Before the build:** merge the release's date into its CHANGELOG.md heading,
+as `## <version> (YYYY-MM-DD)` (the release workflow refuses anything else),
+and delete any older draft of the same version. Run every part on the build being released; a pass on an
 earlier build doesn't count.
 
 Use the build being released: the `game-module-windows-x64` artifact from
@@ -41,7 +41,7 @@ Still with the mod's DLL installed: Multiplayer → host a game.
 
 | # | Try | Expect |
 |---|---|---|
-| 10 | Host Deathmatch on q2dm1 with a few bots | Banner; you arrive spectating with the menu open; join; the bots fight; nothing counts in warmup |
+| 10 | Host Deathmatch on q2dm1 with a few bots | Banner; you go straight into play (the host does; others arrive spectating with the menu open); the bots fight; nothing counts in warmup |
 | 11 | `ready` | Countdown, FIGHT!, map resets, scores 0; the match ends at the timelimit, intermission, next map |
 | 12 | Console: `g_gametype tdm`, `map q2dm1`; then `ctf` on q2ctf1 | Team menu, team skins, team HUD; CTF flags and capture on the HUD |
 | 13 | Host Cooperative, play a few minutes | Stock coop, nothing from the mod |

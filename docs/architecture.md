@@ -54,15 +54,10 @@ checks/           compile-time checks built into the module.
 1. `scripts/check.sh`: hygiene, save baseline, name leak, `[mod]` markers,
    core seam, format. Hosted CI also runs both builds, the unit tests and the
    rename drill.
-2. The jumpbox runner runs the game tests against the stock reference: tiers
-   1-3 on Q2RED with the `.so` and on Q2REX under Wine with the MSVC `.dll`.
-3. Human gates (`STATUS.md`): the single-player checklist on retail
-   (`docs/checklists/single-player.md`) and playtests of new gameplay
+2. The jumpbox runner runs the game tests (the tiers in AGENTS.md) on Q2RED
+   with the `.so` and, for those that can, on Q2REX under Wine with the MSVC
+   `.dll`.
+3. Human gates (`STATUS.md`): the release checklist on retail
+   (`docs/checklists/release.md`) and playtests of new gameplay
    (`docs/checklists/playtest.md`, with the local rig from
    `scripts/playtest/setup-local-rig.sh`).
-
-## Coming next (plan Phase 2)
-
-Predicates and hooks replacing scattered mode checks in `rerelease/`, the
-gametype API (successor to Rogue's `DMGame`), the match state machine,
-rulesets as `.cfg`, the team service and the HUD stat allocator.

@@ -11,12 +11,15 @@ is public. Nothing has been released yet. Match records stay at schema
 **Before publishing:**
 1. The Windows game tests must be reliable. `windows-game-tests` timed out on
    seven pushes to main in a row (2026-12-24/25), often with the stock DLL
-   too, while the Q2RED tests passed. PR runs of the same code passed, some
-   after a retry. The cause is being looked into.
+   too, while the Q2RED tests passed. The cause: the jumpbox was short of
+   CPU (other jobs) while Q2REX built its bot navigation, so waits ran out;
+   a CPU cap reproduces it. The fix, longer limits, is on branch
+   `ci/patient-windows-tests`.
 2. `docs/checklists/release.md` on retail with the build being released.
    Single player passed on 2026-11-08, on `d9334b6`; the hosting and admin
    rows have never been run.
-3. Set the date in CHANGELOG.md's 0.1.0 heading.
+3. Set the date in CHANGELOG.md's 0.1.0 heading, as `(YYYY-MM-DD)`. The
+   release workflow refuses it otherwise, once that branch is merged.
 4. The v0.1.0 draft on GitHub is from 2026-11-17 (`80f6eca`) and lacks the
    December fixes: delete it, run the `release` workflow again, and Chris
    publishes. Steps: AGENTS.md (Workflow, Releases).
@@ -24,6 +27,12 @@ is public. Nothing has been released yet. Match records stay at schema
 **Not in 0.1.0 unless Chris says:** the listen-host fixes (branch
 `feature/listen-host-fixes`), which wait for a real player to join over the
 internet.
+
+**Follow-up (code gap, v0):** a downstream gametype's bare id isn't a ruleset
+(`Core_Ruleset_Resolve` and `Core_Ruleset_All` know only the built-ins and
+`g_ruleset_variants`), so it has no vote, menu row or `sv ruleset <id>`, and
+`g_gametype <id>` alone runs no `rulesets/<id>.cfg`. docs/downstream.md says
+what works: a listed `<id>_<name>` variant.
 
 **Open, Chris's call:** a cancelled countdown unlocks locked teams. The
 design says the match back in warmup unlocks them (decision 0016), so it was
