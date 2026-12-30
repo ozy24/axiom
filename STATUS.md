@@ -9,17 +9,13 @@ is public. Nothing has been released yet. Match records stay at schema
 `q2game-match/0`; full stats come after the release.
 
 **Before publishing:**
-1. The Windows game tests must be reliable. `windows-game-tests` timed out on
-   seven pushes to main in a row (2026-12-24/25), often with the stock DLL
-   too, while the Q2RED tests passed. The cause: the jumpbox was short of
-   CPU (other jobs) while Q2REX built its bot navigation, so waits ran out;
-   a CPU cap reproduces it. The fix, longer limits, is on branch
-   `ci/patient-windows-tests`.
+1. Done 2026-12-30: the Windows game tests, which timed out whenever the
+   jumpbox was short of CPU, wait four times as long (#81).
 2. `docs/checklists/release.md` on retail with the build being released.
    Single player passed on 2026-11-08, on `d9334b6`; the hosting and admin
    rows have never been run.
 3. Set the date in CHANGELOG.md's 0.1.0 heading, as `(YYYY-MM-DD)`. The
-   release workflow refuses it otherwise, once that branch is merged.
+   release workflow refuses it otherwise.
 4. The v0.1.0 draft on GitHub is from 2026-11-17 (`80f6eca`) and lacks the
    December fixes: delete it, run the `release` workflow again, and Chris
    publishes. Steps: AGENTS.md (Workflow, Releases).
