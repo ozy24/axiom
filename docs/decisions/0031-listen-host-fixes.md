@@ -6,7 +6,7 @@ could not reach players who host from their own game.
 | Fault in a stock host | What the mod does | Off with |
 |---|---|---|
 | Files go out 1 KB per round trip | Raises the limit to 16 KB, in memory | `g_host_download_piece 0` |
-| Lobby members who are gone keep their place | Removes those with no connection to the host | `g_remove_ghost_players 0` |
+| Lobby members who are gone keep their place | Removes those with no connection to the host (**off by default**) | `g_remove_ghost_players 0` |
 | A custom map's wall textures are never offered | Offers the map's loose `.wal` files | `g_offer_map_textures 0` |
 | A lost reply to `connect` uses up a second slot | Gives the first slot back | - |
 
@@ -34,7 +34,10 @@ engine still holds the old one, and drops whoever is in its slot when it
 times out. Q2RED is left to its own fix.
 
 **On by default,** because the people who gain are the host's visitors, who
-can't change the host's settings.
+can't change the host's settings. **Except ghost removal, off since
+2026-12-30:** a wrong removal throws a real player out, and it has not been
+tried with one online. Turn it on by default once release checklist rows 17
+and 18 pass.
 
 **Measured** in the retail game on 2026-12-27, with a simulated player over
 LAN and 50 ms of added round trip: a 1.2 MB map at 13.4 KB/s (stock),

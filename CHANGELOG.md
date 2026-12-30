@@ -49,11 +49,13 @@ clients need nothing installed.
   %N`) and community `.loc` files, or the nearest item with none.
 
 ### Hosting from your own game (the stock Windows client)
-- Custom maps download up to 16 times faster (`g_host_download_piece`),
-  players who are gone stop taking a place in the lobby
-  (`g_remove_ghost_players`), and a custom map's wall textures are offered
-  for download (`g_offer_map_textures`). docs/admin.md, "Hosting from your
-  own game", says how it works and how to turn it off.
+- Custom maps download up to 16 times faster (`g_host_download_piece`), and
+  a custom map's wall textures are offered for download
+  (`g_offer_map_textures`).
+- Experimental, off by default: players who are gone stop taking a place in
+  the lobby (`g_remove_ghost_players 1`).
+- docs/admin.md, "Hosting from your own game", says how each works and how
+  to turn it on or off.
 
 ### Interface
 - The Tab menu: join, teams, votes, timeouts, match info. A vote called in

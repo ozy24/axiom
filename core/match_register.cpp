@@ -315,7 +315,8 @@ void PublishHud()
 }
 
 // Warmup and the countdown are free play: every frag, suicide and capture is
-// undone in the frame it happens, before any client sees it.
+// undone in the frame it happens, and before any scoreboard is drawn
+// (Core_Match_BeforeScoreboard).
 void ZeroScores()
 {
 	for (uint32_t i = 0; i < game.maxclients; ++i)
@@ -741,6 +742,12 @@ bool Core_Match_ReadyUp()
 {
 	return Core_Match_OwnsRules() && match.Config().ready_required &&
 	       (match.State() == MatchState::Warmup || match.State() == MatchState::Countdown);
+}
+
+void Core_Match_BeforeScoreboard()
+{
+	if (Core_Match_OwnsRules() && !match.ScoresCount() && !level.intermissiontime)
+		ZeroScores();
 }
 
 bool Core_Match_Warmup()

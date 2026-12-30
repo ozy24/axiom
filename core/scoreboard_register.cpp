@@ -91,9 +91,10 @@ void Core_Scoreboard_Frame()
 	const int64_t step = (level.time - last_time).milliseconds();
 	last_time = level.time;
 
-	// The match starting: everyone from nothing (stock's scores are reset too).
+	// The match starting, or back in warmup: everyone from nothing (the scores
+	// are reset too).
 	const bool in_play = Core_Match_InPlay();
-	if (in_play && !was_in_play)
+	if ((in_play && !was_in_play) || Core_Match_Warmup())
 	{
 		for (Count &c : counts)
 			c.deaths = 0, c.played_ms = 0;

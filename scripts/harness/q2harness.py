@@ -1199,6 +1199,13 @@ at 40 0 cmd vote yes
         detail.append("the time limit vote reloaded the map (or never ran)")
     if at_powerups < 0 or "InitGame" not in log[at_powerups:]:
         detail.append("the powerups vote didn't reload the map")
+    # Nothing counts in warmup: the board Carol's suicide there opens says 0
+    # (it was drawn before the frame's end cleared the score).
+    carols = [r["text"] for r in tap if r.get("type") == "layout" and r["to"] == humans["Carol"]
+              and " string2 FPH " in r["text"]]
+    m = re.search(rf"ctf 4 \d+ {humans['Carol']} (-?\d+) (\d+) ", carols[0]) if carols else None
+    if not m or m.groups() != ("0", "0"):
+        detail.append(f"Carol's board after a warmup suicide shows {m.groups() if m else None}, expected frags/deaths 0, 0")
     # The column board: Alice's, opened live after Bob's suicide.
     boards = [r["text"] for r in tap if r.get("type") == "layout" and r["to"] == humans["Alice"]
               and " string2 FPH " in r["text"]]
@@ -2605,9 +2612,12 @@ at 8 0 disconnect
 at 30 1 cmd ready
 at 36 2 cmd score
 at 38 2 cmd ready
+at 46 1 cmd kill
+at 57 2 cmd score
+at 59 2 cmd score
 """
     log = rig.run(startup, scenario_steps(rig, script, [
-        ("wait", r"Match: countdown -> live", 60), ("sleep", 2), ("cmd", "sv resetmatch")]), timeout=args.boot_timeout + 140)
+        ("wait", r"Match: countdown -> live", 60), ("sleep", 9), ("cmd", "sv resetmatch")]), timeout=args.boot_timeout + 140)
     tap = read_jsonl(rig.dir / "tap.jsonl")
     detail = []
     slots = {r["name"]: r["slot"] for r in tap if r.get("type") == "connect" and not r.get("bot")}
@@ -2621,6 +2631,13 @@ at 38 2 cmd ready
         detail.append("the match never started")
     elif len(readied) < 2 or starting < readied[-1]["t"]:
         detail.append("the countdown started before Carol had typed `ready`")
+    # Bob's death in the live match is gone from the board once it is reset.
+    bob = [(r["t"], int(m[1])) for r in tap if r.get("type") == "layout"
+           and (m := re.search(rf"ctf 4 \d+ {slots.get('Bob')} -?\d+ (\d+) ", r["text"]))]
+    if not any(d == 1 for _, d in bob):
+        detail.append("no board showed Bob's death in the live match")
+    elif not bob or bob[-1][1] != 0:
+        detail.append(f"Bob's deaths on the boards {bob}: the last, after the reset, should be 0")
     after = log.partition("Match: back to warmup (reset by the server)")[2]
     if not after:
         detail.append("the match wasn't reset")

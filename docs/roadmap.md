@@ -15,6 +15,20 @@ every feature earns its place.
 - **An admin page in the Tab menu:** kick, change map, start a match
   (decision 0026 left it out).
 
+- **Ghost removal on by default** (`g_remove_ghost_players`), once it has
+  been seen working with real players online (decision 0031).
+
+## Known faults in 0.1.0, none of which stops a game
+
+Found in the retail game on 2026-12-30 (docs/checklists/results/).
+
+- Offering a map's textures fills the host's console with yellow
+  `Can't load textures/...` lines. The walls draw correctly.
+  `g_offer_map_textures 0` stops both.
+- `sv ruleset duel; map q2dm1` on one line starts the old mode: the map loads
+  before the ruleset runs. Type them as two commands.
+- Names over 19 characters run into the FPH column of the FFA scoreboard.
+
 ## Small, any time
 
 - `.tga` and `.png` map textures offered for download, not only `.wal`

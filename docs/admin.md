@@ -29,12 +29,13 @@ hosted from the menu, type both in the console (`maxclients 32`,
 ### Hosting from your own game
 
 On Windows, in the retail client, the mod mends four faults of a stock
-host. Nothing needs setting.
+host. Three need no setting; removing ghost players is off until you turn it
+on.
 
 | Setting | Default | |
 |---|---|---|
 | `g_host_download_piece` | 16384 | Bytes of a custom file sent per round trip. Stock sends 1024, about 20 KB a second at best. If players drop while downloading, try 8192; 0 is stock's. Read as a map loads |
-| `g_remove_ghost_players` | 1 | Players whose game crashed or lost its line stop taking a place in the lobby, after about 45 seconds |
+| `g_remove_ghost_players` | 0 | 1 = players whose game crashed or lost its line stop taking a place in the lobby, after about 45 seconds. Off because it hasn't been tried with real players online: if you turn it on, tell us how it goes |
 | `g_offer_map_textures` | 1 | A custom map's own wall textures (`.wal` files) are offered for download with it |
 
 And a player whose first `connect` got no answer no longer takes up two

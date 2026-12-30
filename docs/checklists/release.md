@@ -52,7 +52,7 @@ Windows server isn't the retail game.
 
 | # | Try | Expect |
 |---|---|---|
-| 15 | Host online on a custom map with loose textures; read the console | `Downloads: files go out in pieces of 16384 bytes`, `Map textures: N offered`, `Lobby: watching for ghost players`, and no "not a game version this knows" |
+| 15 | `set g_remove_ghost_players 1` (off by default; keep it on for rows 16-18), then host online on a custom map with loose textures; read the console | `Downloads: files go out in pieces of 16384 bytes`, `Map textures: N offered`, `Lobby: watching for ghost players`, and no "not a game version this knows" |
 | 16 | Load three more maps, then quit to the menu and start single player | No crash; it plays as stock |
 | 17 | A friend without the map joins over the internet, and stays 5 minutes | A quick download, the right walls, and they are never dropped from the lobby |
 | 18 | They end the game from Task Manager | Gone from the lobby within about a minute, and they can come back |

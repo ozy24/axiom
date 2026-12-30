@@ -81,8 +81,8 @@ much to set up. The weapons and movement stay very close to stock.
   messages.
 - **Hosting from your own game?** Axiom fixes faults in the stock Windows
   host: custom maps download up to 16 times faster and bring their wall
-  textures, players who crashed stop filling your lobby, and a retried
-  `connect` no longer takes two slots. Two of these reach into the running
+  textures, and a retried `connect` no longer takes two slots. Players who
+  crashed can be cleared from your lobby too (experimental, off by default). Two of these reach into the running
   game's memory, never its files, and only in the version of the game they
   know: [how, and how to turn them off](docs/admin.md#hosting-from-your-own-game).
 - **Making a mod?** Build your own mode on Axiom
