@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Writes examples/server/rulesets/<gametype>.cfg from the built-in rulesets
-in core/rulesets.cpp: every built-in setting, in force at its built-in
-value (Chris, 2026-11-16: no hidden settings), so an admin sees what runs
-and changes values in place. The release zip ships them (docs/admin.md).
+in core/rulesets.cpp: every built-in setting, in force (Chris, 2026-11-16:
+no hidden settings), at its built-in value unless CHOICES has another (the
+line then says so), so an admin sees what runs and changes values in place. The release zip ships them (docs/admin.md).
 
     python3 -I scripts/gen_example_rulesets.py           # rewrite the files
     python3 -I scripts/gen_example_rulesets.py --check   # fail if they differ
@@ -116,10 +116,11 @@ def render(gametype, settings):
         f"// rulesets/{gametype}.cfg: how {TITLES[gametype]} plays on this server.",
         "//",
         "// Every line is in force: change a value to use your own. Without this",
-        "// file (or a line of it) the server plays the built-in values, which",
-        "// the lines below start at. Settings here apply whenever this gametype",
-        "// starts (by vote, `sv ruleset`, or `set g_ruleset` in server.cfg).",
-        "// nothing carries over from another.",
+        "// file (or a line of it) the server plays the built-in value: the one",
+        "// given here, or the one in (built-in: ...) where this example differs.",
+        "// Settings here apply whenever this gametype starts (by vote,",
+        "// `sv ruleset`, or `set g_ruleset` in server.cfg). A mode switch resets",
+        "// them all first, so none of them carries over to another mode.",
         "// Every setting: docs/admin.md.",
         "//",
         "// Generated from the module's built-in rulesets",
@@ -134,7 +135,7 @@ def render(gametype, settings):
     width = max(len(f"set {c} {v}") for c, v in list(settings) + list(choices.items()) if c not in GAMETYPE_CVARS)
     extra = [(c, v) for c, v in choices.items() if c not in builtin]
     if extra:
-        out.append("// This example's gameplay (the built-in plays as stock).")
+        out.append("// This example's own choices (without them: stock's gameplay).")
         for cvar, value in extra:
             if cvar not in EXTRA_MEANING:
                 sys.exit(f"{cvar} (example {gametype}) has no line in EXTRA_MEANING: add one")

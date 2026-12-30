@@ -21,8 +21,10 @@ either. The terms:
 - For ghosts it only reads memory, and removes through PlayFab functions the
   game ships and never calls. Nobody is removed unless the host finds itself
   among the connected players: if that reading is wrong, all of it is.
-- 45 seconds without a connection, or 10 once the lobby service has lost the
-  member too. A removed player may come straight back.
+- 45 seconds seen without a connection, or the last 10 of them unbroken
+  with the lobby service having lost the member too. One look adds at most
+  6 seconds, so a stall (a map loading) can't use up a slow join's time. A
+  removed player may come straight back.
 - On Linux there is no stock host, and Q2RED mends all four itself.
 
 **A slot is given back only to the same connection**, by the address the
@@ -43,7 +45,9 @@ within 20 seconds.
 **Not yet seen:** real players online (Party's relay, not UDP), and a retail
 client fetching the textures by itself.
 
-**Known limits:** the fixes run while a map is loaded. Maps are looked for in
+**Known limits:** a second split-screen player on the host whose sign-in
+fails has no connection, so may be removed from the lobby. Only `.wal`
+textures are offered. The fixes run while a map is loaded. Maps are looked for in
 the game's folder and in Saved Games; a folder set with `-userpath` is not. In co-op a returning
 player's slot is not given back: a loaded game marks it as in use.
 

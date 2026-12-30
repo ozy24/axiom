@@ -1,21 +1,51 @@
 # Status
 
-_Updated at the end of every session. Last update: 2026-12-27 (fixes for games hosted in the stock client)._
+_Updated at the end of every session. Last update: 2026-12-30 (docs refreshed for 0.1.0)._
 
-## In progress: listen-host fixes (branch `feature/listen-host-fixes`)
-- All four written and seen working in the retail game with simulated
-  players (decision 0031 has the numbers). On by default.
-- Waiting for: one real player joining over the internet (speed through the
-  relay, textures on the walls of a custom map, not removed as a ghost).
-  Then the PR.
-- Next: the Cue II session reviews it for cue2's base/.
+## Current phase: preparing the first public release (0.1.0)
 
-## Current phase: preparing the first public release
+The four gametypes, admin, downstream builds and docs are done, and the repo
+is public. Nothing has been released yet. Match records stay at schema
+`q2game-match/0`; full stats come after the release.
 
-Phase 4's code is done; its M4 checklist (a human gate) is not. Phase 6
-(downstream builds) is done; Phase 5 (full stats) is not part of the first
-release: match records stay at schema `q2game-match/0`. Release steps are
-in AGENTS.md (Workflow, Releases).
+**Before publishing:**
+1. The Windows game tests must be reliable. `windows-game-tests` timed out on
+   seven pushes to main in a row (2026-12-24/25), often with the stock DLL
+   too, while the Q2RED tests passed. The cause: the jumpbox was short of
+   CPU (other jobs) while Q2REX built its bot navigation, so waits ran out;
+   a CPU cap reproduces it. The fix, longer limits, is on branch
+   `ci/patient-windows-tests`.
+2. `docs/checklists/release.md` on retail with the build being released.
+   Single player passed on 2026-11-08, on `d9334b6`; the hosting and admin
+   rows have never been run.
+3. Set the date in CHANGELOG.md's 0.1.0 heading, as `(YYYY-MM-DD)`. The
+   release workflow refuses it otherwise, once that branch is merged.
+4. The v0.1.0 draft on GitHub is from 2026-11-17 (`80f6eca`) and lacks the
+   December fixes: delete it, run the `release` workflow again, and Chris
+   publishes. Steps: AGENTS.md (Workflow, Releases).
+
+**Listen-host fixes (decision 0031) are in 0.1.0** (Chris, 2026-12-30). An
+independent review's findings are fixed: slow joins taken for ghosts, QBSP
+maps, paths. Never run by CI, whose Q2REX is an unknown build to them:
+release checklist rows 15-18 cover them in retail, row 17 with a real player
+over the internet.
+
+**Follow-up (code gap, v0):** a downstream gametype's bare id isn't a ruleset
+(`Core_Ruleset_Resolve` and `Core_Ruleset_All` know only the built-ins and
+`g_ruleset_variants`), so it has no vote, menu row or `sv ruleset <id>`, and
+`g_gametype <id>` alone runs no `rulesets/<id>.cfg`. docs/downstream.md says
+what works: a listed `<id>_<name>` variant.
+
+**Open, Chris's call:** a cancelled countdown unlocks locked teams. The
+design says the match back in warmup unlocks them (decision 0016), so it was
+left alone.
+
+# How it got here
+
+Older notes, kept for the reasons in them. Where one disagrees with the code,
+docs/admin.md or docs/decisions/, it is out of date. HoonyMode, Clan Arena
+and their frag rounds (tiers 7, 13, 21) were removed on 2026-10-30 (decision
+0022) and are kept at the tag `clan-arena-v1`.
 
 ## Phase 2b, part 1 (match flow) done
 - `core/match.*` state machine (24 unit-test cases) and adapter: warmup,
@@ -23,12 +53,10 @@ in AGENTS.md (Workflow, Releases).
   death or N min), intermission. Off by default: `match_flow 0` is stock,
   so tiers 1-3 keep proving stock behaviour.
 - Arena reset at LIVE: projectiles and dropped items removed, map items
-  respawned, scores zeroed, players respawned. Doors/plats not reset yet.
+  respawned, scores zeroed, players respawned. Doors and plats
+  too since 2026-10-31.
 - Harness tier 5. Bots keep fighting after the reset (7 kills in the minute
   after LIVE vs 10 in a stock minute, checked by hand).
-
-## Phase 2b, part 2 (rulesets) done
-- Superseded by decision 0013 (below): `stock` and `match` are gone.
 
 ## Phase 3a, part 1 (Duel) done
 - `gametypes/duel/`: a play queue (pure, unit-tested) — the front two play,
@@ -43,14 +71,6 @@ in AGENTS.md (Workflow, Releases).
 - Known (stock): with only bots, DM intermission never exits (stock waits for
   a player to press a button).
 
-## Phase 3a, part 2 (HoonyMode) done
-- Rounds in the match flow (`match_rounds`, `match_round_countdown`): a
-  frag ends the round, players are held, the level resets (scores kept),
-  everyone respawns together. 14 more unit-test cases; harness tier 7.
-- Built-in ruleset `hoony`: Duel with rounds, first to 5 (was 7; 2026-10-27), sudden death.
-- Every built-in ruleset now sets every match cvar (a unit test checks), so
-  switching rulesets never leaves one behind.
-
 ## Phase 3a, part 3 (match records) done
 - `g_matchlog_dir`: at intermission, one JSON record per match
   (`<UTC>-<map>.json`, schema `q2game-match/0`): mod, gametype, ruleset,
@@ -62,7 +82,7 @@ in AGENTS.md (Workflow, Releases).
 
 ## Phase 3a, part 4 (lobby metadata) done
 - `GametypeDef::retail_mode`; each game load publishes Q2REX's lobby cvars
-  (`q2rex_lobby_mode` = id, `_mode_name` = title, "(rounds)" with rounds on,
+  (`q2rex_lobby_mode` = id, `_mode_name` = title,
   `_retail_mode`, `_score_kind`). Retail browsers keep seeing deathmatch.
   Q2RED publishes them too since its A60 (pinned from 13daec66), so Q2REX
   browsers list an Axiom server on Q2RED as "Duel".
@@ -77,9 +97,6 @@ in AGENTS.md (Workflow, Releases).
   0011). A relative `g_matchlog_dir` lands in the game directory on Q2RED;
   elsewhere it's relative to the working directory, as before.
 - The harness rig-path limit is 900 (was 56, Q2RED's old 128-byte paths).
-
-**M3a reached** (Duel with a bot match on both engines, match JSON written).
-Playtest is the open human gate for it.
 
 ## Phase 3b (TDM and CTF) done
 - `tdm` and `ctf` registry gametypes on stock's team code (decision 0012:
@@ -111,15 +128,7 @@ Playtest is the open human gate for it.
   change (every client re-enters one by one) - now kept for 30 s into a
   level, keyed by social ID so a human reconnecting into another slot keeps
   their place (as MMREX does), harness tier 10 (bots only: the human
-  reconnect path is checked in the row 9 retest). HoonyMode, TDM, CTF rows still to test.
-
-**M3b reached** (TDM and CTF with a harness bot match on both engines, once
-CI is green). Playtest rows 14-18 are the open human gate.
-
-Next: simulated clients for the game tests (`docs/design/simulated-clients.md`,
-phases S1-S4: a scriptable Q2RED sim client, ozbot-driven puppets behind a
-real connection, scenario tiers per gametype), then Phase 4 - competitive
-essentials (spectating, timeouts, admin, scoreboards, simple voting).
+  reconnect path is checked in the row 9 retest).
 
 ## Simulated players (S1-S3 of `docs/design/simulated-clients.md`)
 - Q2RED #106: `q2red_sim_client` (scripted players through the LAN lobby) and
@@ -131,20 +140,13 @@ essentials (spectating, timeouts, admin, scoreboards, simple voting).
 - Harness tier 11 human-duel: playtest rows 1-9 through the human path.
   Against the pre-playtest build it fails on every bug Chris found.
 - Tier 12 human-teams (TDM, CTF: team joins, no start with one team, the
-  record's teams) and tier 13 human-rounds (HoonyMode rounds ended by
-  scripted suicides). Scenario settings go in an exec'd cfg: too many
+  record's teams). Scenario settings go in an exec'd cfg: too many
   `+set`s pass the engine's 50-argument limit, which also showed Q2RED
   segfaulting after that fatal error (fixed, Q2RED #108, A65).
 - Not covered yet: a CTF capture (ozbot capturing on q2ctf1 within a short
   test is unproven) and leaving intermission by a button press (ozbot
   presses none; scenarios issue `gamemap`). Playtest rows 1-17 now have
   automated equivalents; row 18 and feel/HUD stay manual.
-
-## HoonyMode round flow (2026-10-27, from the playtest)
-- A frag ends the round: ROUND OVER for `match_round_pause` (2 s, the winner
-  plays on, the dead stay dead), then everyone respawns frozen for
-  `match_round_countdown` (now 5 s), then FIGHT!. Fixes the vanishing bot
-  (the old hold overwrote svflags, dropping SVF_BOT).
 
 ## Playtest batch 2026-10-27 (branch `menu`): Phase 4 essentials
 - **Tab menu** (`docs/design/menu.md`): join, spectate, chase, ready, match
@@ -159,7 +161,7 @@ essentials (spectating, timeouts, admin, scoreboards, simple voting).
   and its starting mode (`set g_ruleset ffa`), `rulesets/<gametype>.cfg` for
   an admin's changes, `rulesets/<gametype>_<name>.cfg` for their own
   variants (listed in `g_ruleset_variants`). Each switch resets every gameplay cvar
-  first, so nothing leaks between modes. Built-ins ffa, duel, hoony, tdm, ctf.
+  first, so nothing leaks between modes. Built-ins ffa, duel, tdm, ctf.
 - **HUD** (`docs/design/hud.md`): status top middle in green, clock always
   shown left of centre above the stock HUD, big countdown digits, the
   chased player's name. The weapon icon stays at stock's place.
@@ -299,7 +301,7 @@ MuffMode's maps now play as in MuffMode, and `.ent` overrides work
   teleporter (tier 22); classic jumps below height 0 for mm-mcoil
   (`g_classic_jumps`, decision 0024, the one exception to hard rule 2;
   tier 16 checks the configstring, unit tests the numbers; confirmed in
-  play by Chris). BB runs a61e783 (2026-10-31), with
+  play by Chris). BB then ran a61e783 (2026-10-31), with
   `g_teleporter_freeze 0` in its rulesets.
 - Teleporters stopped you dead (stock zeroes your speed and holds you
   160 ms): `g_teleporter_freeze` (MuffMode's name; default 1, stock) at 0
@@ -309,7 +311,7 @@ MuffMode's maps now play as in MuffMode, and `.ent` overrides work
 - Merged with `match/overtime` (overtime + the mover reset) as PR #39
   (6170da0, 2026-10-31), with the startup ruleset fix (tier 23: the files'
   `set` lines apply as the game loads, before the first map spawns).
-- **BB runs 3cd6faf** (main after #49, location callouts; deployed
+- **BB ran 3cd6faf when last recorded** (main after #49, location callouts; deployed
   2026-11-06 15:36 UTC when empty, backup `game_x64.so.bak-77e251c`).
   Its four ruleset files gained `set g_loc 2` (backup
   `rulesets.bak-20261106-pre-loc/`). The only `.loc` file is MuffMode's
@@ -383,10 +385,9 @@ Harness tier 26, checked against two broken builds (no lockout; admins
 forgotten across `map`). Not done: an admin page in the Tab menu; logging
 in by social ID (needs a check that IDs can't be forged).
 
-**Next:** see "Release preparation" below. After the release:
-end-of-match stats (per-weapon accuracy, MVD auto-recording through Q2RED's
-extension). (The FFA/Duel
-miniscore stays as built: the top two, no highlight. Chris, 2026-10-31.)
+**After the release:** end-of-match stats (per-weapon accuracy, MVD
+auto-recording through Q2RED's extension). (The FFA/Duel miniscore stays as
+built: the top two, no highlight. Chris, 2026-10-31.)
 
 **The playtest rig** (`~/q2playtest`, `./run.sh`, `./cmd.sh "<console>"`).
 Deploy with a temp file and `mv`, then `map q2dm1` (`gamemap` keeps the old
@@ -459,7 +460,7 @@ default doesn't apply until the server restarts).
   (`sim_client.cpp:1222`, meant for the spawn's stuffed commands), so a
   message that quotes a bind with `cmd` in it gets executed. The `loc`
   usage text leaves the bind example out for that reason.
-- **Not yet:** played with a retail client. BB runs it (below).
+- **Not yet:** played with a retail client. BB has run it since 2026-11-06.
 
 ## Release preparation (2026-11-07/08; Chris: "get this release as solid as possible")
 - **Merged:** #48 in-game admin (decision 0026); #42 the water-jump probe
@@ -468,8 +469,9 @@ default doesn't apply until the server restarts).
 - **The intermittent Q2RED segfault was id's bug** (known id bug 3): a
   client still connecting could send `team` and be put in the game before
   `ClientBegin`; the stock module crashed every run. `ClientCommand` now
-  ignores clients whose edict isn't in use. Harness tier 28. **BB still
-  runs 3cd6faf, without the fix**: deploy when Chris says.
+  ignores clients whose edict isn't in use. Harness tier 28. **BB ran
+  3cd6faf, without the fix, when last recorded** (2026-11-08): check its
+  `g_version`, and deploy when Chris says.
 - **Fuzzing:** tier 29 (hostile userinfo and about 2,200 random commands
   from four sim players); `tests/test_fuzz.cpp` (every parser of outside
   text) under ASan/UBSan in the new hosted `sanitize` job. Nothing found
@@ -481,17 +483,8 @@ default doesn't apply until the server restarts).
   `GAME_INCLUDE_DIRS` before `add_subdirectory()` (docs/downstream.md).
   `examples/jump` is a real one: hosted job `downstream`, an MSVC build in
   `windows`, harness tier 30 with `--downstream`.
-- **Docs:** README, docs/players.md, docs/admin.md (installing, callouts,
-  match records), CHANGELOG.md (Unreleased), `.github/workflows/release.yml`
-  (run by hand on main: a draft release with the DLL, the docs and
-  `examples/server/`; publishing it creates the tag).
 - **Single player on retail passed** (2026-11-08, part A of the release
   checklist, `docs/checklists/results/2026-11-08-release.md`).
-- **Before going public (Chris):** `docs/checklists/release.md` on retail
-  (single player and a listen server with the MSVC DLL, then the retail
-  client against the rig: fonts, layouts, feel); the
-  version bump and tag; making the repo public, with Actions set to require
-  approval for fork PRs (the self-hosted jobs already skip fork PRs).
 - Learned: `#` starts a comment in a sim-client script, so `##P` tokens
   can't be sent from one; the sim client sends one reliable command at a
   time, so a burst of commands delays its own spawn.
@@ -500,9 +493,6 @@ default doesn't apply until the server restarts).
 - Eight bugs found by reading and simulated players, each its own PR with a
   harness test (tiers 32-38, and tier 8 for CTF's runes): CHANGELOG.md,
   Unreleased, lists them. Known id bug 4 (tier 31) went in just before.
-- Open, Chris's call: a cancelled countdown unlocks locked teams. The
-  design says the match back in warmup unlocks them (decision 0016), so it
-  was left alone.
 
 ## Known issues
 - Q2RED's console decodes `##P` name tokens off by one while a dropped
@@ -520,10 +510,9 @@ default doesn't apply until the server restarts).
   saves can never contain them. Harmless; the check just errs on the safe side.
 
 ## Open human gates
-- Single-player checklist for M2a, whenever convenient (any build from now on).
-- **Playtest** (`docs/checklists/playtest.md`): match flow, Duel, TDM and CTF in
-  a retail client. Rig: `scripts/playtest/setup-local-rig.sh` -> `~/q2playtest`,
-  join with `connect 127.0.0.1:5073`. Doesn't block further work.
+- The release checklist (`docs/checklists/release.md`), above. The rig for
+  its section C: `scripts/playtest/setup-local-rig.sh` -> `~/q2playtest`, join
+  with `connect 127.0.0.1:5073`.
 
 ## Local setup notes
 - Format tools: `python3 -m venv ~/.local/share/q2game-tools &&

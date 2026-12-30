@@ -72,7 +72,7 @@ play on top of one: an admin's `rulesets/<gametype>_<name>.cfg` listed in `g_rul
 |---|---|---|
 | `g_vote` | 1 | voting on |
 | `g_vote_allow` | `map gametype restart timelimit scorelimit powerups friendlyfire readyall readyteam shuffle` | the kinds that can be called |
-| `g_vote_midgame` | 1 | also during a live match; 0 = warmup only |
+| `g_vote_midgame` | 1 | also during the countdown and a live match; 0 = warmup only |
 | `g_vote_time` | 30 | seconds to vote (minimum 5) |
 | `g_vote_cooldown` | 30 | seconds after a caller's failed vote |
 | `g_vote_limit` | 3 | calls per player per map; 0 = no limit |

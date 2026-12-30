@@ -1,9 +1,8 @@
 # Working on this repo
 
 Read this first, then `STATUS.md` (where things stand) and `docs/decisions/`
-(what is already settled). The full phased plan lives outside the repo at
-`~/.claude/plans/crispy-brewing-hartmanis.md` on Chris's desktop; `STATUS.md`
-carries the parts that matter for the next step.
+(what is already settled). The phase numbers in older notes come from a plan
+that was never in the repo; `STATUS.md` has what matters for the next step.
 
 This mod is maintained mainly by AI sessions that share no memory. So: **every
 rule that matters is enforced by a check, not remembered.** If you find a rule
@@ -371,7 +370,7 @@ These come from id's code and the engine; each was verified in source.
   Loads `game_x64.dll`.
 - **ozbot:** bot brain for Q2RED (`~/Code/Projects/ozbot-re`), loaded with
   `sv_bot_brain`. Needs per-map nav files.
-- **Jumpbox:** `jumpbox.lan`, the headless box that will host the self-hosted CI
+- **Jumpbox:** `jumpbox.lan`, the headless box that hosts the self-hosted CI
   runner.
 - **Stock reference:** this repo's build of unmodified id code at `8dc1fc9`, the
   baseline Axiom is compared against.
