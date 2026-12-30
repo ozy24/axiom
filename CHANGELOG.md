@@ -6,11 +6,11 @@ change, and every such change is listed here.
 
 ## 0.1.0 (2026-12-30): the first public release
 
-Proper Quake II Rerelease matches with no setup, better hosting from your
-own game, and a solid base for building your own mod. Drop in one file, `baseq2/game_x64.dll`, and the four
-modes below are ready to play; players join with their normal game. Single
-player, coop and the mission packs keep working as stock. Making a mod? Add
-your own mode, or fork it:
+A lightweight multiplayer mod for Quake II Rerelease, and a base for building
+your own. It adds what stock multiplayer leaves out, such as warmup, votes and
+admin tools, while staying close to the original game. Only the host installs
+it, by replacing `baseq2/game_x64.dll`. Single player, coop and the mission
+packs keep working as stock. Making a mod? Add your own mode, or fork it:
 [the guide](https://github.com/ozy24/axiom/blob/main/docs/downstream.md).
 
 ### Gametypes

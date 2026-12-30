@@ -1,37 +1,19 @@
 # Axiom
 
-**Proper Quake II Rerelease matches with no setup, better hosting from your
-own game, and a solid base for building your own mod.**
+**A lightweight multiplayer mod for Quake II Rerelease, and a base for
+building your own.**
 
-**Run it:** drop in one file and Free For All, Duel, Team Deathmatch and
-Capture The Flag are ready to play, with warmup, ready-up, overtime, votes,
-team locks and in-game admin. Change only the settings you want to. Players
-join with their normal game.
+Axiom adds what stock multiplayer leaves out, such as warmup, votes and admin
+tools, while staying close to the original game. Only the host installs it.
 
-**Build on it:** start your own mod from working match handling, menus, votes
-and admin instead of from nothing. Add a mode such as Rocket Arena, Freeze
-Tag or Jump in files of its own and keep taking Axiom's updates, or fork it
-and turn it into something else entirely. It is already the base for several
-projects still in development. [Guide and working example](https://github.com/ozy24/axiom/blob/main/docs/downstream.md).
+| If you... | You get |
+|---|---|
+| **play** | Free For All, Duel, Team Deathmatch and Capture The Flag with warmup, ready-up, overtime, better scoreboards, and a menu for joining and voting |
+| **run a server** | Sensible settings from the start, map rotation, votes, team locks and in-game admin |
+| **host from your own PC** | Custom maps that download up to 16 times faster, and fixes for faults in the game's own hosting |
+| **make mods** | Match handling, menus, votes and admin already working. Add your own mode, or fork it: [guide and example](https://github.com/ozy24/axiom/blob/main/docs/downstream.md) |
 
-- **Works without a config.** Each mode comes with its own match settings.
-- **Small on purpose.** Four modes, and a short list of settings to learn.
-- **Still feels like Quake II.** Weapons and movement stay very close to
-  stock.
-- **Safe to drop in.** Single player, coop and the mission packs keep working
-  as stock.
-
-**Fixes for hosting from your own game:**
-
-- Custom maps download up to 16 times faster.
-- A custom map's own wall textures download with it.
-- A player who retries a connection no longer takes up two slots.
-- Ghost players, who crashed but still fill a place in your lobby, can be
-  cleared out (experimental: off until you
-  [turn it on](docs/admin.md#hosting-from-your-own-game)).
-
-**Stock server crashes fixed:** a player joining a team while still
-connecting, a monster's kill in a team game, and Tag on every map.
+Single player, coop and the mission packs keep working as stock.
 
 ## Screenshots
 
@@ -78,14 +60,27 @@ client.
 Every mode works with no config. Dedicated servers, Linux and settings:
 [docs/admin.md](docs/admin.md).
 
+## What it fixes
+
+**Fixes for hosting from your own game:**
+
+- Custom maps download up to 16 times faster.
+- A custom map's own wall textures download with it.
+- A player who retries a connection no longer takes up two slots.
+- Ghost players, who crashed but still fill a place in your lobby, can be
+  cleared out (experimental: off until you
+  [turn it on](docs/admin.md#hosting-from-your-own-game)).
+
+**Stock server crashes fixed:** a player joining a team while still
+connecting, a monster's kill in a team game, and Tag on every map.
+
 ## Why Axiom?
 
 - **Coming from stock?** You get warmup, ready-up, overtime, votes, team
   locks and admin tools, and your players still need nothing installed.
-- **Coming from MuffMode?** Axiom is smaller on purpose: its author
-  worked on MuffMode and wanted something simpler. It adds about 50 settings
-  to stock's where MuffMode adds about 190, it needs no config files, and
-  yours list only what you change. `cmd loc` binds, `.loc` files and `.ent`
+- **Coming from MuffMode?** Axiom is lighter on purpose: its author
+  worked on MuffMode and wanted something simpler. It needs no
+  config files, and yours list only what you change. `cmd loc` binds, `.loc` files and `.ent`
   map files carry over. For Clan Arena, Freeze Tag, Horde or a choice of
   rulesets with a different feel, use
   [MuffMode](https://github.com/DarkMatter-Productions/MuffMode).
