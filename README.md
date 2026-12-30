@@ -1,21 +1,27 @@
 # Axiom
 
-A Quake II Rerelease multiplayer mod: **Free For All, Duel, Team
-Deathmatch and Capture The Flag**, with the match handling competitive and
-public servers need. It is a drop-in `game_x64.dll`: single
-player, coop and the mission packs keep working exactly as stock, and
-players join with their normal client.
+**Proper Quake II Rerelease matches with no setup, and a solid base for
+building your own mod.**
 
-- **Matches:** warmup, ready-up, countdown, overtime, timeouts, match
-  records.
-- **Teams:** captains, locks, shuffles, ready-team.
-- **Votes and rotation:** a small fixed set of votes, map lists per
-  gametype.
-- **Admin:** rulesets as plain `.cfg` files changing only what differs;
-  in-game admin by password.
-- **Interface:** the Tab menu, column scoreboards, a HUD status line,
-  location callouts.
-- **A base for other mods:** build your gametype on it without forking.
+**Run it:** drop in one file and Free For All, Duel, Team Deathmatch and
+Capture The Flag are ready to play, with warmup, ready-up, overtime, votes,
+team locks and in-game admin. Change only the settings you want to. Players
+join with their normal game.
+
+**Build on it:** start your own mod from working match handling, menus, votes
+and admin instead of from nothing. Add a mode such as Rocket Arena, Freeze
+Tag or Jump in files of its own and keep taking Axiom's updates, or fork it
+and turn it into something else entirely. It is already the base for several
+projects still in development. [Guide and working example](https://github.com/ozy24/axiom/blob/main/docs/downstream.md).
+
+- **Works without a config.** Each mode comes with its own match settings.
+- **Small on purpose.** Four modes, and a short list of settings to learn.
+- **Still feels like Quake II.** Weapons and movement stay very close to
+  stock.
+- **Good for hosting from your own PC.** Custom maps download up to 16 times
+  faster than from a stock host.
+- **Safe to drop in.** Single player, coop and the mission packs keep working
+  as stock.
 
 ## Screenshots
 
@@ -64,15 +70,13 @@ Every mode works with no config. Dedicated servers, Linux and settings:
 
 ## Why Axiom?
 
-For server admins who want proper matches in the four core modes without
-much to set up. The weapons and movement stay very close to stock.
-
 - **Coming from stock?** You get warmup, ready-up, overtime, votes, team
   locks and admin tools, and your players still need nothing installed.
 - **Coming from MuffMode?** Axiom is smaller on purpose: its author
-  worked on MuffMode and wanted something simpler. Your config files list
-  only what you change, and `cmd loc` binds, `.loc` files and `.ent` map
-  files carry over. For Clan Arena, Freeze Tag, Horde or a choice of
+  worked on MuffMode and wanted something simpler. It adds about 50 settings
+  to stock's where MuffMode adds about 190, it needs no config files, and
+  yours list only what you change. `cmd loc` binds, `.loc` files and `.ent`
+  map files carry over. For Clan Arena, Freeze Tag, Horde or a choice of
   rulesets with a different feel, use
   [MuffMode](https://github.com/DarkMatter-Productions/MuffMode).
 - **Coming from Q2Eaks?** [Q2Eaks](https://github.com/ceeeKay/Q2Eaks) is a
@@ -82,11 +86,18 @@ much to set up. The weapons and movement stay very close to stock.
 - **Hosting from your own game?** Axiom fixes faults in the stock Windows
   host: custom maps download up to 16 times faster and bring their wall
   textures, and a retried `connect` no longer takes two slots. Players who
-  crashed can be cleared from your lobby too (experimental, off by default). Two of these reach into the running
-  game's memory, never its files, and only in the version of the game they
-  know: [how, and how to turn them off](docs/admin.md#hosting-from-your-own-game).
-- **Making a mod?** Build your own mode on Axiom
-  [without forking it](docs/downstream.md).
+  crashed can be cleared from your lobby too (experimental, off by
+  default). Two of these reach into the running game's memory, never its
+  files, and only in the version of the game they know: [how, and how to turn them off](docs/admin.md#hosting-from-your-own-game).
+- **Making a mod?** You start with the match flow, votes, rulesets, menu,
+  team locks, timeouts, admin, HUD and scoreboards already working with stock
+  clients, and with the tests that keep them so. Your mod's name and version
+  live in one file, `mod.json`.
+  - **Adding a mode or two?** Use Axiom as a submodule:
+    [the guide](https://github.com/ozy24/axiom/blob/main/docs/downstream.md), and `examples/jump/` to copy. The API
+    may still change before 1.0.
+  - **Making something quite different?** Fork it, under the same GPL
+    licence.
 
 ## Guides
 
@@ -94,7 +105,7 @@ much to set up. The weapons and movement stay very close to stock.
 |---|---|
 | Playing | [docs/players.md](docs/players.md) |
 | Running a server | [docs/admin.md](docs/admin.md) |
-| Building a mod on it | [docs/downstream.md](docs/downstream.md) |
+| Building a mod on it | [docs/downstream.md](https://github.com/ozy24/axiom/blob/main/docs/downstream.md) |
 | What changed | [CHANGELOG.md](CHANGELOG.md) |
 
 ## Building
@@ -110,9 +121,9 @@ Linux, build the `.so` as above.
 
 ## Contributing
 
-Start with [AGENTS.md](AGENTS.md) (the rules, the checks and the test
-harness), then [STATUS.md](STATUS.md). Settled questions are in
-[docs/decisions/](docs/decisions/).
+Start with [AGENTS.md](https://github.com/ozy24/axiom/blob/main/AGENTS.md) (the rules, the checks and the test
+harness), then [STATUS.md](https://github.com/ozy24/axiom/blob/main/STATUS.md). Settled questions are in
+[docs/decisions/](https://github.com/ozy24/axiom/tree/main/docs/decisions/).
 
 Licensed under the GPL, version 2: see `LICENSE` and
 `THIRD_PARTY_NOTICES.md`. Built on id Software's
