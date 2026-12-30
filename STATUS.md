@@ -30,11 +30,8 @@ maps, paths. Never run by CI, whose Q2REX is an unknown build to them:
 release checklist rows 15-18 cover them in retail, row 17 with a real player
 over the internet.
 
-**Follow-up (code gap, v0):** a downstream gametype's bare id isn't a ruleset
-(`Core_Ruleset_Resolve` and `Core_Ruleset_All` know only the built-ins and
-`g_ruleset_variants`), so it has no vote, menu row or `sv ruleset <id>`, and
-`g_gametype <id>` alone runs no `rulesets/<id>.cfg`. docs/downstream.md says
-what works: a listed `<id>_<name>` variant.
+**After 0.1.0:** docs/roadmap.md has the candidate features, and what 1.0
+waits for.
 
 **Open, Chris's call:** a cancelled countdown unlocks locked teams. The
 design says the match back in warmup unlocks them (decision 0016), so it was
