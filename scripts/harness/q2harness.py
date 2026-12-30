@@ -1554,7 +1554,8 @@ at 36 4 cmd callvote shuffle
 
 def sv_match_dumps(log):
     """Each `sv match` in the log: {name: playing}. A dump is a `Match:` line
-    followed by indented lines ("  <score> <name>[ (not playing)]")."""
+    followed by indented lines ("  <score> <name>[ (not playing)| (dead)]"): the
+    dead are playing."""
     dumps, cur = [], None
     for raw in log.splitlines():
         line = re.sub(r"^<\d+>", "", raw)
@@ -1562,7 +1563,7 @@ def sv_match_dumps(log):
             cur = {}
             dumps.append(cur)
             continue
-        m = re.match(r"^\s+-?\d+ (.+?)( \(not playing\))?$", line)
+        m = re.match(r"^\s+-?\d+ (.+?)(?: \(dead\)|( \(not playing\)))?$", line)
         if cur is not None and m:
             cur[m.group(1)] = not m.group(2)
         elif cur is not None and not line.startswith("  "):
