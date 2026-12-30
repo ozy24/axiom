@@ -30,6 +30,11 @@ bool Core_Join_ServerCommand(const char *cmd);
 // The same from the Tab menu.
 void Core_Join_Run(edict_t *ent, bool join);
 
+// From CTFObserver: a team game's player is about to stop playing, by their
+// own choice or not. Alive in a match under way, they die first, as with
+// `kill` and a change of team.
+void Core_Join_LeaveTeam(edict_t *ent);
+
 // FFA and Duel: in or out of play, as the `spectator` userinfo key drives
 // it. The key is written here, as PutClientInServer re-reads it.
 void Core_Join_SetSpectator(edict_t *ent, bool spectator);

@@ -281,6 +281,9 @@ to docs alone (`*.md`, `docs/`) skips both game-test jobs.
   fifth, playing, types `spectate` and is let out (Q2RED only).
 - **Tier 38 vote-reconnect:** FFA warmup with `g_vote_limit 1`: Alice's vote
   fails, she reconnects, and her next call is refused; Bob's isn't (Q2RED only).
+- **Tier 39 leave-team:** TDM with two simulated players: Alice's
+  `spectate` in warmup is no death, in the live match it is one, and she
+  may join again; the team scores stay 0 (Q2RED only).
 - **Tier 8 teams:** `tdm` on q2dm1 and `ctf` on q2ctf1 with four bots and the
   match flow: warmup → live → timelimit, and a match record with both teams
   and every playing client on one; CTF has its four runes once live.
