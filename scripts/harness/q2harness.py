@@ -112,6 +112,7 @@ def volatile_file(kind):
 class Rig:
     """A throwaway server directory holding one engine, retail data and one
     game module. Subclasses know each engine's layout and command line."""
+    patience = 1  # multiplies every time limit (Q2RexRig)
 
     kind = None
     module_name = None
@@ -145,6 +146,7 @@ class Rig:
         log = open(self.log_path, "w")
         proc = subprocess.Popen(cmd, cwd=cwd, env=env, stdin=subprocess.PIPE,
                                 stdout=log, stderr=subprocess.STDOUT, text=True)
+        timeout *= self.patience
         deadline = time.monotonic() + timeout
         self.sim = None
         try:
@@ -177,7 +179,7 @@ class Rig:
         if step[0] == "sleep":
             time.sleep(step[1])
         elif step[0] == "wait":
-            regex, limit = re.compile(step[1]), time.monotonic() + step[2]
+            regex, limit = re.compile(step[1]), time.monotonic() + step[2] * self.patience
             count = step[3] if len(step) > 3 else 1
             while len(regex.findall(self.log_path.read_text(errors="replace"))) < count:
                 if proc.poll() is not None:
@@ -187,7 +189,7 @@ class Rig:
                     raise RuntimeError(f"timed out waiting for /{step[1]}/ ({self.dir})")
                 time.sleep(0.5)
         elif step[0] == "exists":
-            limit = time.monotonic() + step[2]
+            limit = time.monotonic() + step[2] * self.patience
             while not step[1].exists():
                 if proc.poll() is not None:
                     self.exited_early = True
@@ -288,6 +290,12 @@ class Q2RedRig(Rig):
 
 class Q2RexRig(Rig):
     kind = "q2rex"
+    # Every time limit is this many times longer (waits end as soon as what they
+    # wait for happens, so only a failure takes longer). Q2REX builds base1's
+    # bot navigation before its first frame: 14 s with a core to itself, over
+    # the save's 30 s limit on a fifth of one (reproduced with a CPU cap). The
+    # jumpbox builds other projects too: seven red runs on main, 2026-12-24.
+    patience = 4
     module_name = "game_x64.dll"
     # Q2REX 0.15.1's built-in bots connect in a bot-only match but never enter
     # it (retail admits bots only once a human has spawned; Q2REX's resume path
