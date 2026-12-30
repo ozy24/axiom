@@ -1,7 +1,7 @@
 # Axiom
 
-**Proper Quake II Rerelease matches with no setup, and a solid base for
-building your own mod.**
+**Proper Quake II Rerelease matches with no setup, better hosting from your
+own game, and a solid base for building your own mod.**
 
 **Run it:** drop in one file and Free For All, Duel, Team Deathmatch and
 Capture The Flag are ready to play, with warmup, ready-up, overtime, votes,
@@ -18,10 +18,20 @@ projects still in development. [Guide and working example](https://github.com/oz
 - **Small on purpose.** Four modes, and a short list of settings to learn.
 - **Still feels like Quake II.** Weapons and movement stay very close to
   stock.
-- **Good for hosting from your own PC.** Custom maps download up to 16 times
-  faster than from a stock host.
 - **Safe to drop in.** Single player, coop and the mission packs keep working
   as stock.
+
+**Fixes for hosting from your own game:**
+
+- Custom maps download up to 16 times faster.
+- A custom map's own wall textures download with it.
+- A player who retries a connection no longer takes up two slots.
+- Ghost players, who crashed but still fill a place in your lobby, can be
+  cleared out (experimental: off until you
+  [turn it on](docs/admin.md#hosting-from-your-own-game)).
+
+**Stock server crashes fixed:** a player joining a team while still
+connecting, a monster's kill in a team game, and Tag on every map.
 
 ## Screenshots
 
@@ -83,12 +93,10 @@ Every mode works with no config. Dedicated servers, Linux and settings:
   set of tweaks to switch on one by one. Axiom is a complete match setup,
   with some of the same extras, such as first-person spectating and frag
   messages.
-- **Hosting from your own game?** Axiom fixes faults in the stock Windows
-  host: custom maps download up to 16 times faster and bring their wall
-  textures, and a retried `connect` no longer takes two slots. Players who
-  crashed can be cleared from your lobby too (experimental, off by
-  default). Two of these reach into the running game's memory, never its
-  files, and only in the version of the game they know: [how, and how to turn them off](docs/admin.md#hosting-from-your-own-game).
+- **Hosting from your own game?** The fixes above are for the stock Windows
+  game. The faster downloads and ghost removal reach into the running game's
+  memory, never its files, and only in the version of the game they know:
+  [how, and how to turn them off](docs/admin.md#hosting-from-your-own-game).
 - **Making a mod?** You start with the match flow, votes, rulesets, menu,
   team locks, timeouts, admin, HUD and scoreboards already working with stock
   clients, and with the tests that keep them so. Your mod's name and version

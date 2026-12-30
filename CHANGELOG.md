@@ -6,8 +6,8 @@ change, and every such change is listed here.
 
 ## 0.1.0 (2026-12-30): the first public release
 
-Proper Quake II Rerelease matches with no setup, and a solid base for
-building your own mod. Drop in one file, `baseq2/game_x64.dll`, and the four
+Proper Quake II Rerelease matches with no setup, better hosting from your
+own game, and a solid base for building your own mod. Drop in one file, `baseq2/game_x64.dll`, and the four
 modes below are ready to play; players join with their normal game. Single
 player, coop and the mission packs keep working as stock. Making a mod? Add
 your own mode, or fork it:
@@ -54,6 +54,7 @@ your own mode, or fork it:
 - Custom maps download up to 16 times faster (`g_host_download_piece`), and
   a custom map's wall textures are offered for download
   (`g_offer_map_textures`).
+- A player whose first `connect` got no answer no longer takes up two slots.
 - Experimental, off by default: players who are gone stop taking a place in
   the lobby (`g_remove_ghost_players 1`).
 - docs/admin.md, "Hosting from your own game", says how each works and how
