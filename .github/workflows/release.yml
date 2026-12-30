@@ -92,6 +92,7 @@ jobs:
           cp modules/windows/game_x64.dll "$dir/"
           cp README.md CHANGELOG.md LICENSE THIRD_PARTY_NOTICES.md "$dir/"
           cp docs/players.md docs/admin.md "$dir/docs/"
+          cp -r docs/images "$dir/docs/" # the README shows them
           cp -r examples/server "$dir/examples"
           (cd "$dir" && sha256sum game_x64.dll > SHA256SUMS)
           zip -qr "$dir.zip" "$dir"
