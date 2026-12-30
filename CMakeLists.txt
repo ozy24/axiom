@@ -118,6 +118,7 @@ add_library(game_x64 SHARED ${GAME_SOURCES}
     "${MOD_GENERATED_DIR}/gametype_registry.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/core/host_files.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/core/host_files_gi.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/core/paths.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/core/host_gi.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/core/identity.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/core/id_view_register.cpp"
@@ -153,7 +154,16 @@ add_library(game_x64 SHARED ${GAME_SOURCES}
     "${CMAKE_CURRENT_SOURCE_DIR}/core/admin.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/core/admin_register.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/core/loc.cpp"
-    "${CMAKE_CURRENT_SOURCE_DIR}/core/loc_register.cpp")
+    "${CMAKE_CURRENT_SOURCE_DIR}/core/loc_register.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/core/map_textures.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/core/map_textures_register.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/core/connect_slot.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/core/connect_slot_register.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/core/host_downloads.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/core/host_downloads_register.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/core/known_program.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/core/lobby_ghosts.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/core/lobby_ghosts_register.cpp")
 
 set_target_properties(game_x64 PROPERTIES
     # id's project uses C++17 (game.vcxproj LanguageStandard stdcpp17).
@@ -187,12 +197,16 @@ if(MSVC)
     if(CMAKE_GENERATOR MATCHES "Visual Studio")
         target_compile_options(game_x64 PRIVATE /MP)
     endif()
+    target_sources(game_x64 PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}/platform/windows/program_code_windows.cpp")
+    target_link_libraries(game_x64 PRIVATE shell32 ole32)
     # Static CRT, as game.vcxproj (MultiThreaded / MultiThreadedDebug).
     set_property(TARGET game_x64 game_jsoncpp PROPERTY
         MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 else()
     target_sources(game_x64 PRIVATE
-        "${CMAKE_CURRENT_SOURCE_DIR}/platform/posix/game_exports_posix.cpp")
+        "${CMAKE_CURRENT_SOURCE_DIR}/platform/posix/game_exports_posix.cpp"
+        "${CMAKE_CURRENT_SOURCE_DIR}/platform/posix/program_code_posix.cpp")
     set_target_properties(game_x64 PROPERTIES
         CXX_VISIBILITY_PRESET hidden
         VISIBILITY_INLINES_HIDDEN ON)
@@ -250,12 +264,18 @@ if(GAME_BUILD_TESTS)
         tests/test_timeout.cpp
         tests/test_admin.cpp
         tests/test_loc.cpp
+        tests/test_map_textures.cpp
+        tests/test_connect_slot.cpp
+        tests/test_host_downloads.cpp
+        tests/test_lobby_ghosts.cpp
+        tests/test_paths.cpp
         tests/test_respawn.cpp
         tests/test_inactivity.cpp
         tests/test_fuzz.cpp
         core/identity.cpp
         core/match_record.cpp
         core/host_files.cpp
+        core/paths.cpp
         core/rulesets.cpp
         core/maps.cpp
         core/match.cpp
@@ -274,6 +294,11 @@ if(GAME_BUILD_TESTS)
         core/timeout.cpp
         core/admin.cpp
         core/loc.cpp
+        core/map_textures.cpp
+        core/connect_slot.cpp
+        core/host_downloads.cpp
+        core/known_program.cpp
+        core/lobby_ghosts.cpp
         tests/test_duel_queue.cpp
         tests/test_duel_board.cpp
         tests/test_eyecam.cpp

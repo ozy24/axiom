@@ -3,6 +3,7 @@
 
 #include "core/host_files.h"
 #include "core/host_files_ext.h"
+#include "core/paths.h"
 
 #include <filesystem>
 #include <fstream>
@@ -67,15 +68,14 @@ bool Core_ReadGameFile(std::string_view dir, std::string_view file, std::string 
 	}
 	const char *basedir = gi.cvar("basedir", "", CVAR_NOFLAGS)->string;
 	const char *game = gi.cvar("game", "", CVAR_NOFLAGS)->string;
-	const std::filesystem::path path = std::filesystem::path(basedir) / (*game ? game : "baseq2") /
-	                                   std::filesystem::path(std::string(dir)) /
-	                                   std::filesystem::path(std::string(file));
+	const std::filesystem::path path =
+	    Core_Path(basedir) / Core_Path(*game ? game : "baseq2") / Core_Path(dir) / Core_Path(file);
 	std::ifstream in(path, std::ios::binary);
 	if (!in)
 		return false;
 	std::ostringstream data;
 	data << in.rdbuf();
 	text = data.str();
-	where = path.generic_string();
+	where = Core_PathText(path);
 	return true;
 }

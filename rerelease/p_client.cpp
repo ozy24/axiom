@@ -12,6 +12,7 @@
 #include "core/warmup_hooks.h" // [mod]
 #include "core/frag_message_hooks.h" // [mod]
 #include "core/timeout_hooks.h" // [mod]
+#include "core/connect_slot_hooks.h" // [mod]
 #include "m_player.h"
 #include "bots/bot_includes.h"
 
@@ -2825,6 +2826,9 @@ inline edict_t *ClientChooseSlot_Coop(const char *userinfo, const char *social_i
 // proper slot back when they connect.
 edict_t *ClientChooseSlot(const char *userinfo, const char *social_id, bool isBot, edict_t **ignore, size_t num_ignore, bool cinematic)
 {
+	if (!isBot) // [mod]
+		Core_ConnectSlot_Release(userinfo, social_id, ignore, num_ignore); // [mod] a repeated connect keeps one slot
+
 	// coop and non-bots is the only thing that we need to do special behavior on
 	if (!cinematic && coop->integer && !isBot)
 		return ClientChooseSlot_Coop(userinfo, social_id, isBot, ignore, num_ignore);

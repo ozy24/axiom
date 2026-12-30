@@ -26,6 +26,25 @@ active"; the engine keeps the number and uses it when the lobby opens. On a game
 hosted from the menu, type both in the console (`maxclients 32`,
 `kexmultiplayer maxplayers 32`) before the map loads.
 
+### Hosting from your own game
+
+On Windows, in the retail client, the mod mends four faults of a stock
+host. Three need no setting; removing ghost players is off until you turn it
+on.
+
+| Setting | Default | |
+|---|---|---|
+| `g_host_download_piece` | 16384 | Bytes of a custom file sent per round trip. Stock sends 1024, about 20 KB a second at best. If players drop while downloading, try 8192; 0 is stock's. Read as a map loads |
+| `g_remove_ghost_players` | 0 | 1 = players whose game crashed or lost its line stop taking a place in the lobby, after about 45 seconds. Off because it hasn't been tried with real players online: if you turn it on, tell us how it goes |
+| `g_offer_map_textures` | 1 | A custom map's own wall textures (`.wal` files) are offered for download with it |
+
+And a player whose first `connect` got no answer no longer takes up two
+slots. The first two change or read the running game's memory (never its
+files), only in the version of the game they know; the console says so if
+yours is another. Q2RED does all this itself.
+
+### Version
+
 The server's console prints the version as the game loads
 (`Axiom 0.1.0 (<build>)`), and `g_version` holds it.
 
@@ -73,6 +92,28 @@ when the server starts in TDM (`set g_ruleset tdm`). Write settings as
 `set name value`: at startup those apply before the first map spawns, and
 anything else in the file runs only once the first player arrives.
 
+What each gametype plays when no file says otherwise (`0` = no limit):
+
+| | `timelimit` (minutes) | `fraglimit` | `capturelimit` |
+|---|---|---|---|
+| `ffa` | 10 | 0 | |
+| `duel` | 10 | 0 | |
+| `tdm` | 20 | 0 (a team's total) | |
+| `ctf` | 20 | 0 | 8 |
+
+The files in `examples/server/rulesets/` set some of these differently; each
+such line says what the built-in value is.
+
+How a match starts, the same in all four:
+
+| Setting | Default | |
+|---|---|---|
+| `match_ready` | 1 | everyone types `ready` to start. 0: it starts once enough players are in |
+| `match_minplayers` | 2 | players needed to start, bots counted |
+| `match_warmup_time` | 0 | seconds of warmup before the countdown starts anyway, ready or not (it still needs `match_minplayers`). 0: wait for `ready` |
+| `match_countdown` | 10 | seconds of countdown before the match goes live |
+| `match_flow` | 1 | warmup, countdown and the rest. 0: stock's rules, live from the start (the default if you run no ruleset) |
+
 A public FFA that starts as soon as two players are in, with no ready-up:
 
 ```
@@ -86,7 +127,9 @@ is a capture); FFA goes to sudden death, the next frag wins. To change a
 gametype's, set `match_overtime` in its cfg: `-1` sudden death, `N` N-minute
 overtimes, `0` none (the match ends tied). `match_overtime_max` (minutes;
 30 in every built-in, `0` never) ends a tie that has lasted that long into
-overtime as a draw, so a tie nobody breaks can't hold the server on one map:
+overtime as a draw, so a tie nobody breaks can't hold the server on one map.
+With timed overtimes that is decided as one ends. A time limit changed during
+overtime does nothing until the next match:
 
 ```
 // rulesets/duel.cfg
@@ -121,6 +164,7 @@ differs from the gametype, and list it in `server.cfg`:
 
 ```
 // rulesets/ctf_instagib.cfg
+set g_instagib 1
 set capturelimit 5
 ```
 
@@ -139,11 +183,12 @@ your `rulesets/ctf.cfg`.
 |---|---|
 | `sv ruleset <name>` | switch: its settings apply at once, its gametype at the next map, so follow it with one (`map q2dm2`). In a live match its time and frag limits count at once too, and end the match if already passed |
 | `sv rulesets` | list every mode and where its settings come from |
-| `callvote gametype <name>` | players' way: a vote, which reloads the map |
+| `callvote gametype <name>` | players' way: a vote. It reloads the map if the new mode's `g_map_list` has it, else loads that list's first |
 
-Each switch starts clean: nothing a previous mode set carries over,
-stock's gameplay switches included (`g_instagib`, `g_dm_weapons_stay`,
-`g_no_armor`, `g_allow_techs`, `g_damage_scale`, `g_start_items`...).
+Each switch first puts the gameplay settings back to their defaults: the
+match settings (`match_*`), the limits, the map list and those in the table
+below. Any other setting a mode's file changes stays changed until something
+sets it again, so set it in every mode's file.
 Some settings are the server's, not a mode's, and hold
 across switches: `g_classic_jumps`, `g_teleporter_freeze`, `sv_gravity`,
 `g_scoreboard`, `g_frag_messages`, `g_loc`, `g_hud_timer`,
@@ -159,31 +204,31 @@ grapple turned on in `ctf.cfg` is gone in FFA.
 
 | Setting | Default | What |
 |---|---|---|
-| `g_instagib` | 0 | 1: railguns that kill in one shot, nothing else |
+| `g_instagib` | 0 | 1: railguns that kill in one shot, and no items (CTF's flags and runes stay) |
 | `g_infinite_ammo` | 0 | 1: ammo never runs out |
-| `g_damage_scale` | 1 | all damage multiplied by this |
+| `g_damage_scale` | 1 | players' damage taken is multiplied by this. Whole numbers only: 1.5 counts as 1, 0.5 as none |
 | `g_start_items` | (empty) | what players spawn with: `;`-separated classnames, each with an optional count (`"weapon_railgun;ammo_slugs 50"`) |
 | `g_no_powerups` | 0 | 1: no Quad, DualFire, Double Damage, Invulnerability, Invisibility or Ground Zero spheres; adrenaline, the Rebreather, Environment Suit and the rest stay (MuffMode's setting). The `powerups` vote |
 | `g_no_items` | 0 | stock's, wider: 1 also takes adrenaline, the Silencer, Rebreather, Environment Suit, IR goggles and the Doppelganger (every item stock calls a powerup). Health, armour, weapons and ammo stay |
 | `g_no_armor` | 0 | 1: no armour on the map |
 | `g_no_health` | 0 | 1: no health on the map |
-| `g_no_mines` | 0 | 1: no prox mines or tesla (Ground Zero) |
+| `g_no_mines` | 0 | 1: no prox mines or tesla (Ground Zero), nor traps (The Reckoning) |
 | `g_no_nukes` | 0 | 1: no nukes (Ground Zero) |
 | `g_no_spheres` | 0 | 1: no spheres (Ground Zero) |
 | `g_disable_items` | (empty) | classnames that don't spawn on any map (`"item_power_shield"`); see "Changing a map's items" |
 | `g_dm_weapons_stay` | 0 | 1: weapons stay when taken; you can't take one you already have |
 | `g_weapon_respawn_time` | 30 | seconds before a taken weapon comes back |
 | `g_dm_instant_items` | 1 | 1: a powerup is used the moment it's picked up; 0: it goes in the inventory |
-| `g_dm_random_items` | 0 | 1: items are swapped for random others each map |
+| `g_dm_random_items` | 0 | 1: items are swapped for random others, again each time one respawns |
 | `g_dm_no_quad_drop` | 0 | 1: a dying player doesn't drop their quad |
 | `g_dm_no_quadfire_drop` | 0 | 1: nor their DualFire (The Reckoning) |
 | `g_dm_no_stack_double` | 0 | 1: quad and double damage don't multiply together |
-| `g_dm_strong_mines` | 0 | 1: prox mines last until they go off |
+| `g_dm_strong_mines` | 0 | 1: prox mines always last 45 seconds; 0: less when laid with Quad or Double Damage |
 | `g_dm_no_fall_damage` | 0 | 1: no falling damage |
 | `g_dm_spawn_farthest` | 1 | 1: respawn at the spawn point farthest from others |
 | `g_dm_force_respawn` | 0 | 1: the dead respawn by themselves at `g_dm_force_respawn_time`, so nobody can stay dead while the clock runs out; 0: only by pressing fire. Every built-in ruleset sets 1 (decision 0030) |
 | `g_dm_force_respawn_time` | 0 | with forced respawn, seconds dead before it (at least 1). Pressing fire respawns after 1 second either way, as on MuffMode. Every built-in ruleset sets 3 |
-| `g_dm_same_level` | 0 | 1: the level's end replays the same map (with no `g_map_list`) |
+| `g_dm_same_level` | 0 | 1: the level's end replays the same map, even with a `g_map_list` |
 | `g_dm_allow_exit` | 0 | 1: a map's exit ends the level; 0: touching it kills you |
 | `g_instant_weapon_switch` | 0 | 1: weapons switch at once |
 | `g_quick_weapon_switch` | 1 | 1: the rerelease's faster switch animation; 0: the original's |
@@ -196,12 +241,13 @@ grapple turned on in `ctf.cfg` is gone in FFA.
 | `g_teamplay_force_join` | 0 | TDM, CTF: 1 = players don't pick a team; they go on the smaller one |
 
 The match settings (`match_*`), the limits and the map list are reset
-the same way; they are described above.
+the same way.
 
 ## Joining
 
 A player new to the server arrives spectating, with the menu open, and
 chooses to play (`join`, or the menu); players stay in from map to map.
+Someone hosting from their own game goes straight into play.
 
 | | Default | |
 |---|---|---|
@@ -218,7 +264,7 @@ players may stop playing and watch: stock's `maxspectators` doesn't refuse
 |---|---|
 | `sv readyall` | in a ready-up warmup: everyone playing is ready, so the countdown starts (as a passed `callvote readyall`) |
 | `sv readyteam red\|blue` | the same for one team |
-| `sv spectate <player>` | out of play, in any mode: a name as shown (any case, spaces and all) or a client number. On a team: off it and its roster, so a locked team keeps them out (a captain's `teamkick`). In Duel, a duellist in a match under way sends it back to warmup and the next in line steps up: no forfeit |
+| `sv spectate <player>` | out of play, in any mode: a name as shown (any case, spaces and all) or a client number. On a team: off it and its roster, so a locked team keeps them out (a captain's `teamkick`). In Duel, a duellist in a match under way sends it back to warmup and the next in line steps up: no forfeit. Refused in TDM and CTF with `g_teamplay_force_join 1` |
 | `kick <player>` | the engine's own: off the server |
 | `sv timeout` | stop the match under way now (two minutes, or `match_timeout`); needs no player's allowance |
 | `sv timein` | end any timeout: the countdown back to play starts |
@@ -257,7 +303,7 @@ set admin_password "something long"   // in server.cfg. Empty (the default): no 
 ```
 
 A player types `admin <password>` in the console (never in chat: chat goes
-to everyone; quote a password with spaces) and is an admin until they leave; everyone is told. Then
+to everyone; quote a password with spaces) and is an admin until they have been gone for a minute; everyone is told. Then
 `admin` lists the commands and `admin <command>` runs one:
 
 | | |
@@ -273,7 +319,8 @@ command is in the server log with who ran it, and players see everything
 but the looks (`Alice (admin): kick Bob`).
 
 - Three wrong passwords lock that player out of `admin` for 10 minutes
-  (by their account, so reconnecting doesn't help); each wrong one is
+  (by their account, so reconnecting doesn't help; a player with no account
+  ID is known only by their slot); each wrong one is
   logged with their name, account and address.
 - A new `admin_password` logs every admin out: the way to take it back.
 - Keep it different from `rcon_password` (the server warns if they match).
@@ -289,7 +336,7 @@ Details: docs/design/admin.md, decision 0026.
 | `g_hud_timer` | 1 | The match clock on the HUD, bottom left of centre. 0: none (the match still keeps time) |
 | `g_hud_miniscore` | 1 | FFA and Duel: the top two players' faces and scores, bottom right, while the match is in play. 0: none |
 | `g_scoreboard` | 1 | The mod's boards: FFA's columns (Frg, Dth, Player, FPH, Time, Ping), Duel's (the duellists, the queue), and spectators shown with 0 and ping on every board. 0: stock's boards |
-| `g_frag_messages` | 1 | On each frag, "You fragged ..." to the killer (and your place while live), "Fragged by ..." to the victim. 0: none |
+| `g_frag_messages` | 1 | On each frag, "You fragged ..." to the killer (and, in FFA and Duel, your place while live), "You were fragged by ..." to the victim. 0: none |
 
 See docs/design/scoreboard.md.
 
@@ -306,9 +353,10 @@ else.
 | `match_lock` | 1 in `tdm` and `ctf` | lock both teams as the match goes live; 0 = only when a captain locks |
 
 From the console: `sv lockteam` and `sv unlockteam` (both teams, or
-`red` / `blue` for one), `sv teams` to see each team's lock, captain and players, and `sv shuffle`
-to split the players into two new random teams (warmup only; players can
-vote one with `callvote shuffle`, decision 0020). For a public
+`red` / `blue` for one), `sv teams` to see each team's lock and captain (and, while
+locked, who may rejoin it), and `sv shuffle` to split the players into two
+new random teams (until the match goes live; players can vote
+one with `callvote shuffle`, decision 0020). For a public
 server, put `set match_lock 0` in `rulesets/tdm.cfg` and `rulesets/ctf.cfg`.
 Details: docs/design/teams.md, docs/decisions/0016.
 
@@ -336,7 +384,8 @@ Also `notteam`, `notfree`, `powerups_on` and `powerups_off` (with the
 powerups vote). MuffMode's maps and `.ent` files use the same keys and
 work as they are. The log names the file it used (`Entities:
 maps/q2dm1.ent`); a broken one is skipped with the reason. `set
-g_entity_override_load 0` turns the files off. Details:
+g_entity_override_load 0` turns the files off, and `g_entity_override_dir`
+(`maps`) is the folder they're read from. Details:
 docs/design/entities.md.
 
 To take an item off every map instead, list it in `g_disable_items`,
@@ -389,12 +438,19 @@ and what Bloody Blastard ran under MuffMode. Deathmatch only.
 |---|---|---|
 | `g_vote` | 1 | voting on |
 | `g_vote_allow` | `map gametype restart timelimit scorelimit powerups friendlyfire readyall readyteam shuffle` | what players can call; remove a word to turn that vote off |
-| `g_vote_midgame` | 1 | also during a match; 0 = warmup only |
+| `g_vote_midgame` | 1 | also during the countdown and the match; 0 = warmup only |
+| `g_vote_time` | 30 | seconds to vote (at least 5) |
+| `g_vote_limit` | 3 | votes each player may call per map; 0 = no limit. Reconnecting doesn't reset it |
+| `g_vote_cooldown` | 30 | seconds a player waits to call another after one of theirs fails |
 | `g_map_list` | (empty) | the map rotation, and the maps a vote may pick: names as in `map`, a pack's maps with a slash (`q64/dm3`; `q64\dm3` works too). A word that isn't a map name is left out, and the console says so |
 | `g_map_list_shuffle` | 1 | play the rotation in a random order; 0 = as written |
 
 `sv callvote <kind> [choice]` puts a vote to the players from the console
 (the server casts no vote; the player limits don't apply).
+
+A vote passes as soon as more than half of those who can vote say yes, and
+takes effect 3 seconds later. Whoever calls it counts as a yes. Those who
+can vote are the players in the match and, in Duel, the queue.
 
 Players can also vote on the time limit (1-60 minutes), the frag or
 capture limit, powerups and, in team modes, friendly fire; and in a
@@ -412,7 +468,7 @@ docs/design/voting.md, docs/decisions/0014.
 How the rotation runs:
 
 - Each map in the list plays once per pass. Shuffled, every pass is in a
-  new order, and a map never comes back until at least half the list has
+  new order, and a map doesn't come back until about half the list has
   played since its last turn.
 - The map the server starts on (`+map`, or the listen server's menu) need
   not be in the list: after it, the rotation starts.
@@ -420,5 +476,5 @@ How the rotation runs:
 - With no list, each map leads to its own next one, as stock does (and a
   vote offers q2dm1-8, or q2ctf1-5 in CTF).
 - `maplist` (players) and `sv maplist` (console) show the rotation and
-  what's next; so does the Tab menu's Match Info, and everyone sees
-  "Next map: ..." as the match ends.
+  what's next. The Tab menu's Match Info shows the next map, and everyone
+  sees "Next map: ..." as the match ends.

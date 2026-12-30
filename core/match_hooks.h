@@ -27,6 +27,11 @@ bool Core_Match_HoldFire(const edict_t *ent);
 void Core_Match_Statusbar(statusbar_t &sb);
 void Core_Match_SetStats(edict_t *ent);
 
+// From DeathmatchScoreboardMessage, before any board (all gametypes') is
+// drawn: a death opens one in the frame it scores, so warmup's scores are
+// cleared here too.
+void Core_Match_BeforeScoreboard();
+
 // The scoreboard clock: true and the level time it reaches zero, or false for
 // no clock. Stock's timelimit from map load unless the match flow owns the
 // rules; then none in warmup, the countdown or sudden death.

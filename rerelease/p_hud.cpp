@@ -421,6 +421,7 @@ void DeathmatchScoreboardMessage(edict_t *ent, edict_t *killer)
 	edict_t	*cl_ent;
 	const char *tag;
 
+	Core_Match_BeforeScoreboard(); // [mod] warmup's scores are 0 on every board
 	// ZOID
 	if (G_TeamplayEnabled())
 	{

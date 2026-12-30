@@ -257,7 +257,7 @@ std::string Core_Vote_ErrorText(VoteError e, const VoteConfig &config, const Vot
 		       " are off. Allowed: " + (kinds.empty() ? "none" : Join(kinds)) + ".";
 	}
 	case VoteError::MatchLive:
-		return "Votes can only be called before the match starts.";
+		return "Votes can only be called in warmup.";
 	case VoteError::InProgress:
 		return "A vote is already in progress.";
 	case VoteError::NotVoter:

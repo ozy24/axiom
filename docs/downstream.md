@@ -65,13 +65,14 @@ a gametype is one `GametypeDef` (`core/gametype.h`):
 - `id`, `title`, and `retail_mode`: the stock mode it runs on and shows in
   retail's server browser (`deathmatch`, `teamplay` or `ctf`). A team
   gametype runs on stock's team code.
-- `install(dm_game_rt &)`: fills id's own dispatch table (`DMGame`),
-  which id's code already calls at the right places: `ChangeDamage`,
-  `ChangeKnockback`, `ClientBegin`, `SelectSpawnPoint`, `PlayerDeath`,
-  `Score` and the rest. It's reset before each gametype installs.
+- `install(dm_game_rt &)`: fills id's own dispatch table (`DMGame`). Four
+  of its hooks are called for your gametype: `GameInit`, `ClientBegin`,
+  `ChangeDamage` and `ChangeKnockback`. The others (`PlayerDeath`, `Score`,
+  `SelectSpawnPoint`...) still run only for stock's `gamerules` modes; see
+  "What isn't offered". It's reset before each gametype installs.
 - The match flow's hooks: `frame`, `match_over` (your end condition),
   `match_ended`, `client_command` (your commands), `waiting` (a queue like
-  Duel's) and `scoreboard`.
+  Duel's), `scoreboard` and `record` (what you add to the match record).
 
 Every hook is optional; null means stock behaviour. New hooks are only
 ever **added at the end** of `GametypeDef`, so a definition written today
@@ -83,10 +84,21 @@ that touches `gi`, `level` and edicts. Keep per-player data in your own
 module, indexed by client slot, not in id's structs: those are saved, and
 the save contract below applies.
 
-Players get your gametype with `g_gametype <id>` (latched: it applies at the
-next `map`) or a gametype vote. Its settings come from an admin's
-`rulesets/<id>.cfg`, exec'd after `set g_gametype <id>`; see
-[docs/admin.md](admin.md).
+To offer your gametype in votes, the menu and `sv ruleset`, the admin lists
+a variant of it, `<id>_<name>`, in `server.cfg`:
+
+```
+set g_ruleset_variants "freeze_classic"
+set g_ruleset freeze_classic      // to start in it
+```
+
+Switching to it sets `g_gametype freeze`, then runs `rulesets/freeze.cfg` and
+`rulesets/freeze_classic.cfg`; your settings go in either. Those must turn on
+what Axiom's own modes have built in, such as `set match_flow 1`: a new
+gametype starts from the module's defaults. **A v0 limit:** the bare id isn't
+a mode of its own yet, so `callvote gametype freeze` and `sv ruleset freeze`
+don't work, and setting `g_gametype freeze` by hand selects the gametype at
+the next `map` but runs no ruleset file.
 
 ## Rules you inherit
 
@@ -110,7 +122,7 @@ checked every time your module compiles.
 
 ## What isn't offered (yet)
 
-- **Engine hooks beyond `DMGame` and `GametypeDef`.** If your gametype
+- **Engine hooks beyond the four `DMGame` ones above and `GametypeDef`.** If your gametype
   needs a call from a place id's code doesn't reach (death interception for
   Freeze Tag, monster spawning for Horde), open an issue: hooks are added
   as one-line calls in id's code when a gametype first needs them, never

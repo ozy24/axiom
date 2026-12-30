@@ -7,7 +7,7 @@ the common ones: join or leave, pick a team, vote, call a timeout.
 ## Joining
 
 You arrive watching, with the menu open (unless the server puts everyone
-straight in).
+straight in, or you're hosting the game yourself: then you're in).
 
 | Command | |
 |---|---|
@@ -22,7 +22,10 @@ straight in).
 A match starts with a **warmup**: play freely, nothing counts. On most
 servers everyone types `ready` (`notready` takes it back); when all are
 ready a countdown starts, the map resets and the match is **live**. Leaving
-a Duel while it's live is a forfeit.
+a Duel while it's live is a forfeit (against a bot, it just goes back to
+warmup). Leaving your team in a live TDM or CTF
+match (`spectate`) is a death, as changing team is: you drop what you carry,
+though your team loses no point. You can join again.
 
 | Command | |
 |---|---|
@@ -32,8 +35,9 @@ a Duel while it's live is a forfeit.
 
 ## Votes
 
-`callvote <what> [choice]`; everyone playing answers with `vote yes` or
-`vote no` (or `yes` / `no`, or the menu).
+`callvote <what> [choice]`; everyone playing, and in Duel the queue,
+answers with `vote yes` or `vote no` (or `yes` / `no`, or the menu). It
+passes once more than half say yes; calling it counts as your yes.
 
 When a vote is called in a warmup, the menu opens on Vote Yes / Vote No
 for everyone who can vote (for three seconds a press doesn't count, so a
@@ -50,7 +54,7 @@ controller) to answer.
 | `powerups on\|off`, `friendlyfire on\|off` | |
 | `readyall` | everyone is ready |
 | `readyteam` | your team is ready (your team votes) |
-| `shuffle` | two new random teams (warmup) |
+| `shuffle` | two new random teams (before the match goes live) |
 
 Servers choose which votes they allow; `callvote` alone lists them.
 
