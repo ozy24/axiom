@@ -17,6 +17,38 @@ players join with their normal client.
   location callouts.
 - **A base for other mods:** build your gametype on it without forking.
 
+## Screenshots
+
+<table>
+<tr>
+<td width="50%"><img src="docs/images/menu.jpg" alt="The Tab menu while watching: Join the Match, Chase Camera, Match Info"><br>The Tab menu, while watching</td>
+<td width="50%"><img src="docs/images/scoreboard-ffa.jpg" alt="Free For All scoreboard with frags, deaths, frags per hour, time and ping, under the message You were fragged by Dave"><br>Free For All: the column scoreboard</td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/images/scoreboard-duel.jpg" alt="Duel scoreboard: Alice against Mia, with Carol and Vic in the queue"><br>Duel: the two players and the queue</td>
+<td width="50%"><img src="docs/images/scoreboard-tdm.jpg" alt="Team Deathmatch scoreboard: red 2, blue 1, with a star by red's captain"><br>Team Deathmatch: <code>*</code> marks the captain</td>
+</tr>
+</table>
+
+<details>
+<summary>More: votes, warmup, countdown, a live match, admin commands</summary>
+
+<table>
+<tr>
+<td width="50%"><img src="docs/images/vote-menu.jpg" alt="The Call a Vote menu: map, gametype, restart, time limit, frag limit, powerups, ready everyone"><br>Calling a vote</td>
+<td width="50%"><img src="docs/images/warmup.jpg" alt="Warmup, with READY UP 5/6 on the HUD"><br>Warmup: five of six are ready</td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/images/countdown.jpg" alt="The countdown at 5"><br>The countdown</td>
+<td width="50%"><img src="docs/images/live-ffa.jpg" alt="A live match with the clock at 9:26 and the two leading scores beside their portraits"><br>Live: the clock and the leaders' scores</td>
+</tr>
+</table>
+
+<img src="docs/images/admin-commands.jpg" alt="The console after typing admin: each admin command with a short description"><br>
+<code>admin</code> lists what an admin can do
+
+</details>
+
 ## Install
 
 Only the machine that hosts needs the mod; players join with their normal
