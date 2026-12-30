@@ -73,6 +73,27 @@ when the server starts in TDM (`set g_ruleset tdm`). Write settings as
 `set name value`: at startup those apply before the first map spawns, and
 anything else in the file runs only once the first player arrives.
 
+What each gametype plays when no file says otherwise (`0` = no limit):
+
+| | `timelimit` (minutes) | `fraglimit` | `capturelimit` |
+|---|---|---|---|
+| `ffa` | 10 | 0 | |
+| `duel` | 10 | 0 | |
+| `tdm` | 20 | 0 (a team's total) | |
+| `ctf` | 20 | 0 | 8 |
+
+The files in `examples/server/rulesets/` set some of these differently; each
+such line says what the built-in value is.
+
+How a match starts, the same in all four:
+
+| Setting | Default | |
+|---|---|---|
+| `match_ready` | 1 | everyone types `ready` to start. 0: it starts once enough players are in |
+| `match_minplayers` | 2 | players needed to start, bots counted |
+| `match_warmup_time` | 0 | seconds of warmup before the countdown starts anyway, ready or not (it still needs `match_minplayers`). 0: wait for `ready` |
+| `match_countdown` | 10 | seconds of countdown before the match goes live |
+
 A public FFA that starts as soon as two players are in, with no ready-up:
 
 ```
@@ -390,6 +411,9 @@ and what Bloody Blastard ran under MuffMode. Deathmatch only.
 | `g_vote` | 1 | voting on |
 | `g_vote_allow` | `map gametype restart timelimit scorelimit powerups friendlyfire readyall readyteam shuffle` | what players can call; remove a word to turn that vote off |
 | `g_vote_midgame` | 1 | also during a match; 0 = warmup only |
+| `g_vote_time` | 30 | seconds to vote (at least 5) |
+| `g_vote_limit` | 3 | votes each player may call per map; 0 = no limit. Reconnecting doesn't reset it |
+| `g_vote_cooldown` | 30 | seconds a player waits to call another after one of theirs fails |
 | `g_map_list` | (empty) | the map rotation, and the maps a vote may pick: names as in `map`, a pack's maps with a slash (`q64/dm3`; `q64\dm3` works too). A word that isn't a map name is left out, and the console says so |
 | `g_map_list_shuffle` | 1 | play the rotation in a random order; 0 = as written |
 

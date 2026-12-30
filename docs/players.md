@@ -22,7 +22,9 @@ straight in).
 A match starts with a **warmup**: play freely, nothing counts. On most
 servers everyone types `ready` (`notready` takes it back); when all are
 ready a countdown starts, the map resets and the match is **live**. Leaving
-a Duel while it's live is a forfeit.
+a Duel while it's live is a forfeit. Leaving your team in a live TDM or CTF
+match (`spectate`) is a death, as changing team is: you drop what you carry,
+though your team loses no point. You can join again.
 
 | Command | |
 |---|---|

@@ -1,8 +1,8 @@
 # Axiom
 
 A Quake II Rerelease multiplayer mod: **Free For All, Duel, Team
-Deathmatch and Capture The Flag**, done properly, with the match handling
-competitive and public servers need. It is a drop-in `game_x64.dll`: single
+Deathmatch and Capture The Flag**, with the match handling competitive and
+public servers need. It is a drop-in `game_x64.dll`: single
 player, coop and the mission packs keep working exactly as stock, and
 players join with their normal client.
 
@@ -16,6 +16,41 @@ players join with their normal client.
 - **Interface:** the Tab menu, column scoreboards, a HUD status line,
   location callouts.
 - **A base for other mods:** build your gametype on it without forking.
+
+## Install
+
+Only the machine that hosts needs the mod; players join with their normal
+client.
+
+1. Download the zip from the
+   [latest release](https://github.com/ozy24/axiom/releases/latest).
+2. Back up `game_x64.dll` in the game's `rerelease/baseq2` folder.
+3. Put the mod's `game_x64.dll` in its place. To go back, restore the backup.
+
+Every mode works with no config. Dedicated servers, Linux and settings:
+[docs/admin.md](docs/admin.md).
+
+## Why Axiom?
+
+For server admins who want proper matches in the four core modes without
+much to set up. The weapons and movement stay very close to stock.
+
+- **Coming from stock?** You get warmup, ready-up, overtime, votes, team
+  locks and admin tools, and your players still need nothing installed.
+- **Coming from MuffMode?** Axiom is smaller on purpose: its author
+  worked on MuffMode and wanted something simpler. Your config files list
+  only what you change, and `cmd loc` binds, `.loc` files and `.ent` map
+  files carry over. For Clan Arena, Freeze Tag, Horde or a choice of
+  rulesets with a different feel, use
+  [MuffMode](https://github.com/DarkMatter-Productions/MuffMode).
+- **Coming from Q2Eaks?** [Q2Eaks](https://github.com/ceeeKay/Q2Eaks) is a
+  set of tweaks to switch on one by one. Axiom is a complete match setup,
+  with some of the same extras, such as first-person spectating and frag
+  messages.
+- **Making a mod?** Build your own mode on Axiom
+  [without forking it](docs/downstream.md).
+
+## Guides
 
 | | |
 |---|---|

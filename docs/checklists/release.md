@@ -3,10 +3,15 @@
 Only the things the game tests can't see go here. The harness already proves
 the logic on every PR: saves, match flow, Duel rotation, votes, team locks,
 timeouts, admin, callouts, map rotation, hostile input (AGENTS.md, tiers
-1-30), and players on Bloody Blastard have judged how it looks and feels in
+1-39), and players on Bloody Blastard have judged how it looks and feels in
 retail clients. What neither reaches is **the Windows DLL inside the game
 itself**: single player and listen servers never go through a dedicated
 server. Run it before each release. About 45 minutes.
+
+**Before the build:** merge the release's date into its CHANGELOG.md heading
+(the notes and the zip are made from it), and delete any older draft of the
+same version. Run every part on the build being released; a pass on an
+earlier build doesn't count.
 
 Use the build being released: the `game-module-windows-x64` artifact from
 main's CI run (`gh run download <run> -n game-module-windows-x64`), and the
@@ -47,15 +52,26 @@ Still with the mod's DLL installed: Multiplayer → host a game.
 Players on BB (Q2RED, the Linux module, retail clients) have played the
 menus, scoreboards, HUD, votes, team locks, timeouts, callouts, classic
 jumps and teleporters for weeks, so those need no rows here. Check only
-what has merged since BB's build (`git log <BB's commit>..main`), in a
-retail client against the rig or on BB once it's deployed. For this
-release (BB on `3cd6faf`):
+what has merged since BB's build, in a retail client against the rig or on
+BB once it's deployed.
+
+**First see what BB runs now:** its `g_version` ends in the commit. The rows
+below are for everything since `3cd6faf` (2026-11-06), the last deployment
+on record; if BB is newer, `git log --oneline <BB's commit>..main` says
+which rows players have already covered.
 
 | # | Try | Look for |
 |---|---|---|
 | 15 | `cmd.sh "set admin_password test"`; in game `admin test`, then `admin` | The list is readable; replies come to you only |
 | 16 | `admin readyall`, `admin lockteam`, `admin map q2dm3` | Each works; still an admin on the new map |
 | 17 | Three wrong passwords | Locked out, told so |
+| 18 | Live match: die and press nothing; die again and press fire | Back by yourself after 3 seconds; fire works after 1 |
+| 19 | Live TDM, hurt: `spectate`, then `join` | A death: the message, your weapon drops; you may join again |
+| 20 | Live CTF on q2ctf1 | The runes are there after the match goes live |
+| 21 | Live Duel with a third player queued: one duellist types `spectate` | A forfeit: the match ends, the winner stays on, the queued player is next |
+| 22 | Pick up and use a Quad with another player far away | They hear both |
+| 23 | `callvote powerups off`, passed | The Quad is gone after the reload; adrenaline stays |
+| 24 | `cmd.sh "set g_inactivity 15"`, then touch nothing | A warning, then moved to spectate (set it back to 120) |
 
 ## Report
 
