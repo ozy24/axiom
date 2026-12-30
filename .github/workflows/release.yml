@@ -35,8 +35,8 @@ jobs:
           python3 -I - <<'PY' >> "$GITHUB_OUTPUT"
           import json, re, sys
           mod = json.load(open("mod.json"))
-          if not re.search(rf"^## {re.escape(mod['version'])}\b", open("CHANGELOG.md").read(), re.M):
-              sys.exit(f"CHANGELOG.md has no '## {mod['version']}' section: rename Unreleased first")
+          if not re.search(rf"^## {re.escape(mod['version'])} \(\d{{4}}-\d\d-\d\d\)", open("CHANGELOG.md").read(), re.M):
+              sys.exit(f"CHANGELOG.md has no '## {mod['version']} (YYYY-MM-DD)' section: rename Unreleased, or set the date")
           for k in ("id", "name", "version"):
               print(f"{k}={mod[k]}")
           PY
