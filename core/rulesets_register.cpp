@@ -4,6 +4,7 @@
 
 #include "core/gametype.h"
 #include "core/host_files.h"
+#include "core/paths.h"
 #include "core/rulesets.h"
 
 #include <filesystem>
@@ -58,7 +59,7 @@ bool ReadCfg(const std::string &file, std::string &text)
 		return true;
 	const char *basedir = gi.cvar("basedir", "", CVAR_NOFLAGS)->string;
 	const char *game = gi.cvar("game", "", CVAR_NOFLAGS)->string;
-	std::ifstream in(std::filesystem::path(basedir) / (*game ? game : "baseq2") / file, std::ios::binary);
+	std::ifstream in(Core_Path(basedir) / Core_Path(*game ? game : "baseq2") / Core_Path(file), std::ios::binary);
 	if (!in)
 		return false;
 	std::ostringstream data;

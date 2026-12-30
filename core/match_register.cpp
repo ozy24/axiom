@@ -7,6 +7,7 @@
 #include "core/match.h"
 #include "core/host_files.h"
 #include "core/match_record.h"
+#include "core/paths.h"
 #include "core/player_name.h"
 #include "core/stat_slots.h"
 #include "g_statusbar.h"
@@ -384,7 +385,7 @@ void WriteMatchRecord()
 	const std::string json = Core_MatchRecord_ToJson(r);
 	// A relative directory is a game path: with the engine's file access it
 	// goes under the game directory, beside the saves (decision 0011).
-	const std::filesystem::path dir(g_matchlog_dir->string);
+	const std::filesystem::path dir = Core_Path(g_matchlog_dir->string);
 	const std::string game_path = Core_GamePath(g_matchlog_dir->string, name);
 	if (!dir.has_root_path() && !game_path.empty() && Core_HostFiles_Available())
 	{
@@ -397,13 +398,13 @@ void WriteMatchRecord()
 	// Otherwise a plain path, relative to the server's working directory.
 	std::error_code ec;
 	std::filesystem::create_directories(dir, ec);
-	const std::filesystem::path file = dir / name;
+	const std::filesystem::path file = dir / Core_Path(name);
 	std::ofstream out(file, std::ios::binary);
 	out << json;
 	if (out)
-		gi.Com_PrintFmt("Match record: {}\n", file.generic_string().c_str());
+		gi.Com_PrintFmt("Match record: {}\n", Core_PathText(file));
 	else
-		gi.Com_PrintFmt("Match record: couldn't write {}\n", file.generic_string().c_str());
+		gi.Com_PrintFmt("Match record: couldn't write {}\n", Core_PathText(file));
 }
 
 void Act(const std::vector<MatchAction> &actions)

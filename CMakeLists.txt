@@ -118,6 +118,7 @@ add_library(game_x64 SHARED ${GAME_SOURCES}
     "${MOD_GENERATED_DIR}/gametype_registry.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/core/host_files.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/core/host_files_gi.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/core/paths.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/core/host_gi.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/core/identity.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/core/id_view_register.cpp"
@@ -250,12 +251,14 @@ if(GAME_BUILD_TESTS)
         tests/test_timeout.cpp
         tests/test_admin.cpp
         tests/test_loc.cpp
+        tests/test_paths.cpp
         tests/test_respawn.cpp
         tests/test_inactivity.cpp
         tests/test_fuzz.cpp
         core/identity.cpp
         core/match_record.cpp
         core/host_files.cpp
+        core/paths.cpp
         core/rulesets.cpp
         core/maps.cpp
         core/match.cpp
