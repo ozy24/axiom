@@ -2796,12 +2796,61 @@ at 28 2 cmd vote no
     results.append((label, not detail, detail))
 
 
+def tier_leave_team(args, results):
+    """Leaving a team in a live match is a death, as `kill` and a change of
+    team are. TDM: Alice types `spectate` in warmup (no death), then live
+    (one), then again while watching (nothing), and may join again; no team
+    loses a point. (Without the fix she was out, and back at full health,
+    without dying.) Q2RED only."""
+    label = "39 leave-team"
+    rig, why = scenario_rig(args, "t39-leave")
+    if not rig:
+        results.append((label, True, [f"skipped: {why}"]))
+        return
+    startup = scenario_startup(rig, ["+set", "g_gametype", "tdm", "+set", "teamplay", "1", "+set", "match_flow", "1",
+                                     "+set", "timelimit", "5", "+map", "q2dm1"])
+    script = """seconds 40
+client 0 name=Alice social=sim-alice puppet
+client 1 name=Bob social=sim-bob puppet
+at 6 0 cmd team red
+at 9 0 cmd spectate
+at 12 0 cmd team red
+at 12 1 cmd team blue
+at 14 0 cmd ready
+at 14 1 cmd ready
+at 32 0 cmd spectate
+at 34 0 cmd spectate
+at 36 0 cmd team red
+"""
+    log = rig.run(startup, scenario_steps(rig, script, [("wait", r"Match: countdown -> live", 60), ("sleep", 14), ("cmd", "sv match")]),
+                  timeout=args.boot_timeout + 140)
+    tap = read_jsonl(rig.dir / "tap.jsonl")
+    detail = []
+    locs = [r for r in tap if r.get("type") == "locprint"]
+    live = next((r["t"] for r in locs if r["args"] == ["FIGHT!"]), None)
+    deaths = [r["t"] for r in locs if r["base"].startswith("$g_mod_")]
+    joins = [r["t"] for r in locs if r["base"] == "$g_joined_team" and r["args"][1] == "RED"]
+    if live is None:
+        detail.append("the match never went live, so nothing was tested")
+    elif len(joins) != 3 or not joins[1] < live < joins[2]:
+        detail.append(f"Alice joined RED at {joins}, expected twice before the match (live at {live}) and once in it")
+    elif len(deaths) != 1 or not live < deaths[0] < joins[2]:
+        detail.append(f"deaths at {deaths}, expected one, as Alice left the live match (live at {live})")
+    scores = re.findall(r"teams: red (-?\d+), blue (-?\d+)", log)
+    if not scores or scores[-1] != ("0", "0"):
+        detail.append(f"team scores {scores}, expected 0 and 0")
+    if rig.returncode != 0:
+        detail.append(f"server exited with code {rig.returncode}")
+    detail += error_lines(log, rig)[:20]
+    results.append((label, not detail, detail))
+
+
 TIERS = (tier_save_diff, tier_load_stock, tier_dm_smoke, tier_gametype_boot, tier_match_flow, tier_duel,
          tier_teams, tier_warmup, tier_duel_rotation, tier_human_duel, tier_human_teams,
          tier_human_vote, tier_maps, tier_human_settings, tier_human_teamlock,
          tier_human_join, tier_human_readyvote, tier_human_shuffle, tier_entities, tier_startup_ruleset,
          tier_admin_commands, tier_human_timeout, tier_human_admin, tier_human_loc, tier_early_commands, tier_fuzz, tier_downstream,
-         tier_monster_kill, tier_timer_damage, tier_duel_forfeit, tier_ready_slot, tier_duel_vote, tier_typed_limits, tier_spectate_limit, tier_vote_reconnect)
+         tier_monster_kill, tier_timer_damage, tier_duel_forfeit, tier_ready_slot, tier_duel_vote, tier_typed_limits, tier_spectate_limit, tier_vote_reconnect, tier_leave_team)
 
 
 def run_tier(tier, args):
@@ -2907,7 +2956,7 @@ def main():
     ap.add_argument("--stock-gamerules", default="2,3",
                     help="Rogue's stock gamerules values tier 4 also boots (Tag, DeathBall)")
     ap.add_argument("--boot-seconds", type=float, default=20, help="tier 4 run time per gametype")
-    ap.add_argument("--only", choices=["save_diff", "load_stock", "dm_smoke", "gametype_boot", "match_flow", "duel", "teams", "warmup", "duel_rotation", "human_duel", "human_teams", "human_vote", "maps", "human_settings", "human_teamlock", "human_join", "human_readyvote", "human_shuffle", "entities", "startup_ruleset", "admin_commands", "human_timeout", "human_admin", "human_loc", "early_commands", "fuzz", "downstream", "monster_kill", "timer_damage", "duel_forfeit", "ready_slot", "duel_vote", "typed_limits", "spectate_limit", "vote_reconnect"])
+    ap.add_argument("--only", choices=["save_diff", "load_stock", "dm_smoke", "gametype_boot", "match_flow", "duel", "teams", "warmup", "duel_rotation", "human_duel", "human_teams", "human_vote", "maps", "human_settings", "human_teamlock", "human_join", "human_readyvote", "human_shuffle", "entities", "startup_ruleset", "admin_commands", "human_timeout", "human_admin", "human_loc", "early_commands", "fuzz", "downstream", "monster_kill", "timer_damage", "duel_forfeit", "ready_slot", "duel_vote", "typed_limits", "spectate_limit", "vote_reconnect", "leave_team"])
     args = ap.parse_args()
     if args.command == "test" and not args.candidate:
         ap.error("test needs --candidate")

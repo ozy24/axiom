@@ -4,6 +4,7 @@
 #include "core/host_files.h"
 #include "core/map_textures.h"
 #include "core/map_textures_hooks.h"
+#include "core/paths.h"
 #include "platform/program_code.h"
 
 #include <filesystem>
@@ -20,7 +21,7 @@ bool On(const char *name)
 // order the engine looks: the mod's before baseq2, Saved Games before its own.
 std::vector<std::filesystem::path> GameFolders()
 {
-	const std::filesystem::path base = gi.cvar("basedir", "", CVAR_NOFLAGS)->string;
+	const std::filesystem::path base = Core_Path(gi.cvar("basedir", "", CVAR_NOFLAGS)->string);
 	const char *game = gi.cvar("game", "", CVAR_NOFLAGS)->string;
 	const std::filesystem::path user = Platform_UserFolder();
 	std::vector<std::filesystem::path> folders;
@@ -28,8 +29,8 @@ std::vector<std::filesystem::path> GameFolders()
 		if (*name)
 		{
 			if (!user.empty())
-				folders.push_back(user / name);
-			folders.push_back(base / name);
+				folders.push_back(user / Core_Path(name));
+			folders.push_back(base / Core_Path(name));
 		}
 	return folders;
 }
@@ -37,10 +38,11 @@ std::vector<std::filesystem::path> GameFolders()
 bool Find(const std::vector<std::filesystem::path> &folders, const std::string &file, std::filesystem::path &found)
 {
 	std::error_code error;
+	const std::filesystem::path relative = Core_Path(file);
 	for (const auto &folder : folders)
-		if (std::filesystem::is_regular_file(folder / file, error))
+		if (std::filesystem::is_regular_file(folder / relative, error))
 		{
-			found = folder / file;
+			found = folder / relative;
 			return true;
 		}
 	return false;
@@ -74,7 +76,7 @@ void Core_MapTextures_LevelStart()
 	if (error || !in ||
 	    !Core_MapTextures_Lump(ReadPart(in, 0, kBspHeaderSize), static_cast<size_t>(size), offset, length))
 	{
-		gi.Com_PrintFmt("Map textures: can't read {}\n", map.generic_string());
+		gi.Com_PrintFmt("Map textures: can't read {}\n", Core_PathText(map));
 		return;
 	}
 

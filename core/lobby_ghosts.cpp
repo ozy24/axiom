@@ -13,6 +13,8 @@ std::vector<std::string> LobbyGhosts::Sweep(double now, const std::string &owner
 		return {};
 	}
 
+	const double passed = last_ < 0 ? 0 : std::clamp(now - last_, 0.0, kGhostMostPerLook);
+	last_ = now;
 	std::vector<std::string> remove;
 	std::vector<Absent> still;
 	for (const LobbyMember &member : members)
@@ -21,9 +23,17 @@ std::vector<std::string> LobbyGhosts::Sweep(double now, const std::string &owner
 			continue;
 		const auto known =
 		    std::find_if(absent_.begin(), absent_.end(), [&](const Absent &absent) { return absent.id == member.id; });
-		Absent absent = known != absent_.end() ? *known : Absent{member.id, now, -1};
-		const double grace = member.service_gone ? kGhostGoneGraceSeconds : kGhostGraceSeconds;
-		if (now - absent.since >= grace && (absent.asked < 0 || now - absent.asked >= kGhostRetrySeconds))
+		Absent absent{member.id, 0, 0, false, -1};
+		if (known != absent_.end())
+		{
+			absent = *known;
+			absent.waited += passed;
+		}
+		// Not connected yet looks the same as lost, so once is not enough.
+		absent.gone_waited = member.service_gone && absent.gone ? absent.gone_waited + passed : 0;
+		absent.gone = member.service_gone;
+		const bool over = absent.waited >= kGhostGraceSeconds || absent.gone_waited >= kGhostGoneGraceSeconds;
+		if (over && (absent.asked < 0 || now - absent.asked >= kGhostRetrySeconds))
 		{
 			absent.asked = now;
 			remove.push_back(member.id);

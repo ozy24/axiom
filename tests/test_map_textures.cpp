@@ -44,6 +44,8 @@ TEST_CASE("map textures: the list is found in the header, and only inside the fi
 	CHECK_FALSE(Core_MapTextures_Lump(Header(38, 200, 153), 352, offset, length));
 	CHECK_FALSE(Core_MapTextures_Lump(Header(38, 0xffffffffu, 8), 352, offset, length));
 	CHECK_FALSE(Core_MapTextures_Lump(Header(38, 8, 0xffffffffu), 352, offset, length));
+	CHECK(Core_MapTextures_Lump(Header(38, 200, 152).replace(0, 4, "QBSP"), 352, offset, length));
+	CHECK_FALSE(Core_MapTextures_Lump(Header(38, 200, 152).replace(0, 4, "XBSP"), 352, offset, length));
 	CHECK_FALSE(Core_MapTextures_Lump(Header(29, 200, 152), 352, offset, length));
 	CHECK_FALSE(Core_MapTextures_Lump("IBSP", 352, offset, length));
 	CHECK_FALSE(Core_MapTextures_Lump("", 0, offset, length));

@@ -36,6 +36,10 @@ change, and every such change is listed here.
 - **Fixed:** reconnecting no longer clears a player's vote limits
   (`g_vote_limit`, `g_vote_cooldown`), and a failed vote's wait no longer
   lands on whoever took its caller's place.
+- **Fixed:** leaving a team in a live match (`spectate`) is now a death, as
+  `kill` and changing team already were. A hurt player could leave and be
+  back at full health at once, and a carried Quad vanished with them; now
+  what they carried drops. As with `kill` in TDM, the team loses no point.
 
 ## 0.1.0 (2026-11-13): the first public release
 

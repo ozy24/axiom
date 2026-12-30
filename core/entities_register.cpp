@@ -8,6 +8,7 @@
 #include "core/entities_hooks.h"
 #include "core/gametype.h"
 #include "core/host_files.h"
+#include "core/paths.h"
 
 #include <filesystem>
 #include <fstream>
@@ -41,7 +42,8 @@ std::filesystem::path PlainPath()
 {
 	const char *basedir = gi.cvar("basedir", "", CVAR_NOFLAGS)->string;
 	const char *game = gi.cvar("game", "", CVAR_NOFLAGS)->string;
-	return std::filesystem::path(basedir) / (*game ? game : "baseq2") / OverrideDir()->string / FileName();
+	return Core_Path(basedir) / Core_Path(*game ? game : "baseq2") / Core_Path(OverrideDir()->string) /
+	       Core_Path(FileName());
 }
 
 // The override file's text and where it was found, or false.
@@ -264,8 +266,8 @@ bool Core_Entities_ServerCommand(const char *cmd)
 	std::ofstream out(path, std::ios::binary);
 	out << level_entities;
 	if (out)
-		gi.Com_PrintFmt("Entities written to {}\n", path.generic_string().c_str());
+		gi.Com_PrintFmt("Entities written to {}\n", Core_PathText(path));
 	else
-		gi.Com_PrintFmt("Couldn't write {}\n", path.generic_string().c_str());
+		gi.Com_PrintFmt("Couldn't write {}\n", Core_PathText(path));
 	return true;
 }

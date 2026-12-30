@@ -167,12 +167,22 @@ void Core_LobbyGhosts_Frame()
 	static const uint8_t *image = Platform_ProgramImage(size);
 	static const bool known = Core_KnownProgram(image, size);
 	static double next = 0;
-	if (!known || game.maxclients <= 1)
+	static bool told = false;
+	if (game.maxclients <= 1)
 		return;
+	if (!known)
+	{
+		if (image && !told)
+			gi.Com_Print("Lobby: not a game version this knows, ghost players are left alone\n");
+		told = true;
+		return;
+	}
 	const double now = std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count();
 	if (now < next)
 		return;
 	next = now + kGhostSweepSeconds;
 	if (gi.cvar("g_remove_ghost_players", "1", CVAR_NOFLAGS)->integer)
 		Look(image, now);
+	else
+		ghosts.Clear(); // the waits start over if it's turned on again
 }

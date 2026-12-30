@@ -18,7 +18,10 @@ void Set(int32_t piece)
 		return;
 	if (!current)
 	{
-		gi.Com_Print("Downloads: not a game version this knows, left as it is\n");
+		static bool told = false;
+		if (!told)
+			gi.Com_Print("Downloads: not a game version this knows, left as it is\n");
+		told = true;
 		return;
 	}
 	const auto value = static_cast<uint32_t>(piece);

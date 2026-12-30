@@ -18,7 +18,8 @@ constexpr size_t kBspHeaderSize = 8 + 19 * 8;
 // Image slots left for the game: a full table drops the map.
 constexpr size_t kMapTexturesReserve = 256;
 
-// Where the texture list lies in a .bsp, from its header. False if this isn't
+// Where the texture list lies in a .bsp, from its header: IBSP, or QBSP, the
+// rerelease's format for large maps, whose texture list is the same. False if this isn't
 // a Quake II map or the list lies outside the file.
 bool Core_MapTextures_Lump(std::string_view header, size_t file_size, size_t &offset, size_t &length);
 

@@ -21,6 +21,7 @@
 // id's, with no declaration in a header.
 void spectator_respawn(edict_t *ent);
 void CTFJoinTeam(edict_t *ent, ctfteam_t desired_team);
+void CopyToBodyQue(edict_t *ent);
 
 namespace
 {
@@ -218,6 +219,18 @@ void Core_Join_Frame()
 		if (ent->client->resp.spectator && !ent->client->menu && !level.intermissiontime)
 			Core_Menu_Inven(ent);
 	}
+}
+
+void Core_Join_LeaveTeam(edict_t *ent)
+{
+	if (!Core_Gametype_Active() || !Core_Match_InPlay() || !Core_Match_Playing(ent) || ent->deadflag)
+		return;
+	// As CTFChangeTeam: a death, so what they carried drops (weapon, Quad,
+	// flag, tech), and no point lost, as `kill` in TDM.
+	ent->flags &= ~FL_GODMODE;
+	ent->health = 0;
+	player_die(ent, ent, ent, 100000, vec3_origin, {MOD_SUICIDE, true});
+	CopyToBodyQue(ent); // the body stays; they don't
 }
 
 void Core_Join_Run(edict_t *ent, bool join)

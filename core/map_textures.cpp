@@ -37,7 +37,8 @@ bool Safe(const std::string &name)
 
 bool Core_MapTextures_Lump(std::string_view header, size_t file_size, size_t &offset, size_t &length)
 {
-	if (header.size() < kBspHeaderSize || header.substr(0, 4) != "IBSP" || Little32(header, 4) != 38)
+	if (header.size() < kBspHeaderSize || (header.substr(0, 4) != "IBSP" && header.substr(0, 4) != "QBSP") ||
+	    Little32(header, 4) != 38)
 		return false;
 	offset = Little32(header, 8 + kTexinfoLump * 8);
 	length = Little32(header, 8 + kTexinfoLump * 8 + 4);
