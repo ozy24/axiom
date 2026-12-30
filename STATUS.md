@@ -5,26 +5,27 @@ _Updated at the end of every session. Last update: 2026-12-30 (docs refreshed fo
 ## Current phase: preparing the first public release (0.1.0)
 
 The four gametypes, admin, downstream builds and docs are done, and the repo
-is public. Nothing has been released yet. Match records stay at schema
-`q2game-match/0`; full stats come after the release.
+is public. Match records stay at schema `q2game-match/0`; full stats come
+after the release.
 
-**Before publishing:**
-1. Done 2026-12-30: the Windows game tests, which timed out whenever the
-   jumpbox was short of CPU, wait four times as long (#81).
-2. `docs/checklists/release.md` on retail with the build being released.
-   Single player passed on 2026-11-08, on `d9334b6`; the hosting and admin
-   rows have never been run.
-3. Set the date in CHANGELOG.md's 0.1.0 heading, as `(YYYY-MM-DD)`. The
-   release workflow refuses it otherwise.
-4. The v0.1.0 draft on GitHub is from 2026-11-17 (`80f6eca`) and lacks the
-   December fixes: delete it, run the `release` workflow again, and Chris
-   publishes. Steps: AGENTS.md (Workflow, Releases).
+**Waiting on Chris: publish the v0.1.0 draft** on GitHub (made from main on
+2026-12-30 by the `release` workflow; it replaced November's). Leave
+"pre-release" unticked, or README's latest-release link finds nothing. If it
+is published on another day, change the date in the changelog and the notes.
+If main changes first, delete the draft and run the workflow again.
 
-**Listen-host fixes (decision 0031) are in 0.1.0** (Chris, 2026-12-30). An
-independent review's findings are fixed: slow joins taken for ghosts, QBSP
-maps, paths. Never run by CI, whose Q2REX is an unknown build to them:
-release checklist rows 15-18 cover them in retail, row 17 with a real player
-over the internet.
+**What it was tested with** (Chris, 2026-12-30: he won't run the retail
+checklist himself; Claude tests what it can):
+- CI: every tier on Q2RED; the Windows DLL's tiers on Q2REX.
+- An agent in the retail game under Wine, offline, on an earlier build of
+  #83: docs/checklists/results/2026-12-30-release.md. No row failed.
+- The example configs, each loaded on Q2RED: every value took effect.
+- Not tested: real Windows, real players joining a retail host online, a
+  game folder with non-English letters in retail, ghost removal.
+
+**Listen-host fixes (decision 0031) are in 0.1.0**, never run by CI. Ghost
+removal is off by default until checklist rows 17 and 18 pass; Chris has
+offered his account, and it takes a second person online, about 15 minutes.
 
 **After 0.1.0:** docs/roadmap.md has the candidate features, and what 1.0
 waits for.
