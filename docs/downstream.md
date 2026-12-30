@@ -18,7 +18,7 @@ Until 1.0 it may still change; every change is listed in the changelog.
 
 ```
 my-mod/
-  mod.json               your name, id, version, repository
+  mod.json               your name, id, version, author, repository
   CMakeLists.txt         four settings, then add_subdirectory(axiom)
   axiom/                 git submodule (this repository)
   gametypes/<id>/        one folder per gametype of your own
@@ -51,7 +51,7 @@ and you get `build/base/game_x64.dll`. Ship only MSVC builds to players.
 
 | Setting | What it does |
 |---|---|
-| `MOD_IDENTITY_FILE` | Your `mod.json`. The module reports your name and version (`g_version`, the banner, `gamename`), and the build id is your repository's commit. Never hard-code your name: take it from `mod_identity.h` (`MOD_NAME`, `MOD_ID`). |
+| `MOD_IDENTITY_FILE` | Your `mod.json`. The module reports your name and version (`g_version`, the banner, `gamename`), and the build id is your repository's commit. Your `author` and `repository` show on the Tab menu's About page. Never hard-code your name: take it from `mod_identity.h` (`MOD_NAME`, `MOD_ID`). |
 | `GAME_GAMETYPES` | The gametypes registered, in this order. `ffa` must stay: an unknown `g_gametype` falls back to it. Drop Axiom's others if your mod doesn't want them. |
 | `GAME_GAMETYPE_DIRS` | Folders searched for `<id>/gametype.cpp` before Axiom's own `gametypes/`. A folder of yours with the same id as one of Axiom's replaces it. |
 | `GAME_INCLUDE_DIRS` | Extra include paths for your code. |

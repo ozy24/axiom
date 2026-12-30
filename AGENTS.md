@@ -51,7 +51,7 @@ New code (from Phase 2) goes in small, focused files under `core/` and
 
 ## Identity
 
-- `mod.json` holds `name`, `id`, `version` and `repository`. `cmake/identity.cmake`
+- `mod.json` holds `name`, `id`, `version`, `author` and `repository`. `cmake/identity.cmake`
   reads it (plus the git commit as the build id, `nogit` from a source archive)
   and generates `mod_identity.h` (`MOD_NAME`, `MOD_ID`, `MOD_VERSION`,
   `MOD_BUILD`). Downstream mods pass `-DMOD_IDENTITY_FILE=<their mod.json>`.

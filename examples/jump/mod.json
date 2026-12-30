@@ -2,5 +2,6 @@
   "name": "JumpExample",
   "id": "jumpexample",
   "version": "0.1.0",
+  "author": "Example Author",
   "repository": "https://example.invalid/jumpexample"
 }

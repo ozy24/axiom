@@ -6,15 +6,15 @@ every feature earns its place.
 
 ## Likely for 0.2.0
 
-- **End-of-match stats:** accuracy per weapon and the like, shown to players
-  and in the match record (today `q2game-match/0`).
 - **A mod's own gametype in the vote menu,** and under `sv ruleset`, by its
   bare id. Today it needs a listed `<id>_<name>` variant
   (docs/downstream.md); the gap is in `Core_Ruleset_Resolve` and
   `Core_Ruleset_All`.
+  First, because being a base for other mods is a headline feature.
+- **End-of-match stats:** accuracy per weapon and the like, shown to players
+  and in the match record (today `q2game-match/0`).
 - **An admin page in the Tab menu:** kick, change map, start a match
   (decision 0026 left it out).
-
 - **Ghost removal on by default** (`g_remove_ghost_players`), once it has
   been seen working with real players online (decision 0031).
 

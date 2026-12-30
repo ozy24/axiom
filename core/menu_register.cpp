@@ -70,6 +70,7 @@ MenuView View(const edict_t *ent)
 	v.mod_name = MOD_NAME;
 	v.mod_version = MOD_VERSION;
 	v.mod_build = MOD_BUILD;
+	v.mod_author = MOD_AUTHOR;
 	v.mod_page = MOD_REPOSITORY;
 	v.gametype = gt ? gt->title : "";
 	v.map = *level.level_name ? level.level_name : level.mapname;

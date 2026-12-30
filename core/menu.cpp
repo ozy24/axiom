@@ -238,6 +238,8 @@ MenuPage Core_Menu_About(const MenuView &v)
 	Title(page, "About", true);
 	Add(page, "");
 	Add(page, Core_Menu_Clean(v.mod_name + " " + v.mod_version), MenuAction::None, MenuAlign::Center);
+	if (!v.mod_author.empty())
+		Add(page, Core_Menu_Clean("by " + v.mod_author), MenuAction::None, MenuAlign::Center);
 	Add(page, Core_Menu_Clean("build " + v.mod_build), MenuAction::None, MenuAlign::Center);
 	if (!v.mod_page.empty())
 	{

@@ -5,6 +5,7 @@
 #   name     display name: banner, g_version
 #   id       short lowercase identifier: serverinfo gamename
 #   version  release version, MAJOR.MINOR.PATCH
+#   author   (optional) who made it: "by ..." on the Tab menu's About
 #   repository  (optional) the project's page: the Tab menu's About
 #
 # The build id is the git commit (with -dirty for uncommitted changes), or
@@ -36,6 +37,13 @@ if(_err)
 endif()
 if(MOD_REPOSITORY MATCHES "[\"\\\\]")
     message(FATAL_ERROR "mod.json: repository must not contain quotes or backslashes")
+endif()
+string(JSON MOD_AUTHOR ERROR_VARIABLE _err GET "${_mod_json}" "author")
+if(_err)
+    set(MOD_AUTHOR "")
+endif()
+if(MOD_AUTHOR MATCHES "[\"\\\\]")
+    message(FATAL_ERROR "mod.json: author must not contain quotes or backslashes")
 endif()
 if(MOD_NAME MATCHES "[\"\\\\]")
     message(FATAL_ERROR "mod.json: name must not contain quotes or backslashes")
