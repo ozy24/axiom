@@ -22,7 +22,7 @@ players join with their normal client.
 <table>
 <tr>
 <td width="50%"><img src="docs/images/menu.jpg" alt="The Tab menu while watching: Join the Match, Chase Camera, Match Info"><br>The Tab menu, while watching</td>
-<td width="50%"><img src="docs/images/scoreboard-ffa.jpg" alt="Free For All scoreboard with frags, deaths, frags per hour, time and ping, under the message You were fragged by Dave"><br>Free For All: the column scoreboard</td>
+<td width="50%"><img src="docs/images/scoreboard-ffa.jpg" alt="Free For All scoreboard with frags, deaths, frags per hour, time and ping"><br>Free For All: the column scoreboard</td>
 </tr>
 <tr>
 <td width="50%"><img src="docs/images/scoreboard-duel.jpg" alt="Duel scoreboard: Alice against Mia, with Carol and Vic in the queue"><br>Duel: the two players and the queue</td>
