@@ -133,6 +133,16 @@ Start with [AGENTS.md](https://github.com/ozy24/axiom/blob/main/AGENTS.md) (the 
 harness), then [STATUS.md](https://github.com/ozy24/axiom/blob/main/STATUS.md). Settled questions are in
 [docs/decisions/](https://github.com/ozy24/axiom/tree/main/docs/decisions/).
 
+## Credits
+
+Axiom is made by [ozy](https://github.com/ozy24). It stands on:
+
+- id Software, Nightdive Studios and everyone behind Quake II Rerelease and
+  its open game source;
+- [MuffMode](https://github.com/DarkMatter-Productions/MuffMode) by
+  themuffinator, where ozy worked before Axiom: the callout tokens, `.ent`
+  map keys and several interface ideas come from there.
+
 Licensed under the GPL, version 2: see `LICENSE` and
 `THIRD_PARTY_NOTICES.md`. Built on id Software's
 [Quake II Rerelease game source](https://github.com/id-Software/quake2-rerelease-dll);

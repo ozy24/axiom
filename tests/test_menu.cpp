@@ -613,7 +613,7 @@ TEST_CASE("menu: a team too big for the page points to the console commands")
 	CHECK(page.size() == (size_t)kMenuRows);
 }
 
-TEST_CASE("menu: About sits a blank line above Close, and shows the mod, its build and its page")
+TEST_CASE("menu: About sits a blank line above Close, and shows the mod, its author, build and page")
 {
 	MenuView v = Ffa();
 	const MenuPage main = Core_Menu_Main(v);
@@ -624,12 +624,16 @@ TEST_CASE("menu: About sits a blank line above Close, and shows the mod, its bui
 	v.mod_name = "Mod";
 	v.mod_version = "1.2.3";
 	v.mod_build = "abcd1234";
+	v.mod_author = "Someone";
 	v.mod_page = "https://github.com/someone/mod";
 	const MenuPage about = Core_Menu_About(v);
 	CHECK(Row(about, "Mod 1.2.3"));
+	CHECK(Row(about, "by Someone"));
 	CHECK(Row(about, "build abcd1234"));
 	CHECK(Row(about, "github.com/someone/mod"));
 	CHECK(about.back().action == MenuAction::Back);
+	v.mod_author.clear();
+	CHECK_FALSE(Shows(Core_Menu_About(v), "by "));
 	v.mod_page.clear();
 	CHECK_FALSE(Row(Core_Menu_About(v), "github.com/someone/mod"));
 }

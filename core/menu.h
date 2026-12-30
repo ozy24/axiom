@@ -171,6 +171,7 @@ struct MenuView
 	std::string mod_name;    // MOD_NAME
 	std::string mod_version; // "0.1.0"
 	std::string mod_build;   // the commit: "452d70fb"
+	std::string mod_author;  // MOD_AUTHOR: who made it; may be empty
 	std::string mod_page;    // MOD_REPOSITORY: the project's page; may be empty
 };
 
